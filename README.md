@@ -52,14 +52,33 @@ docs/adr/            architecture decision records
    uvicorn app.main:app --reload
    ```
    Open http://127.0.0.1:8000/health and http://127.0.0.1:8000/docs
-5. Run the tests:
+5. Create the tables (first time, and after pulling new migrations):
+   ```powershell
+   alembic upgrade head
+   ```
+6. Run the tests (they use a separate `kms_test` database, your data is untouched):
    ```powershell
    pytest -v
    ```
 
+## Records API (Stage 1)
+| Method | Path | What it does |
+|---|---|---|
+| POST | /records | Create a record (starts as `captured`, version 1) |
+| GET | /records/{id} | Current control record |
+| PATCH | /records/{id} | Update, creating a new version |
+| POST | /records/{id}/transition | Move lifecycle state (rules enforced) |
+| POST | /records/{id}/supersede | Replace with a new record, linked both ways |
+| POST | /records/{id}/rollback | Restore an earlier version as a new version |
+| GET | /records/{id}/history | All versions |
+| GET | /records/{id}/audit | Audit trail |
+| POST/GET | /records/{id}/relations | Link records (e.g. lesson derived_from error) |
+
+Needs `approved_by`: making a rule active, editing an active rule, deleting, restoring from archive, rollback.
+
 ## Roadmap
 - [x] Step A: environment setup
-- [ ] Stage 1: control records and governance write path
+- [x] Stage 1: control records and governance write path
 - [ ] Step 0: baseline golden set
 - [ ] Stage 2: ingestion and context builder
 - [ ] Stage 3: episodes and error memory
