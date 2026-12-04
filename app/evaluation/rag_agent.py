@@ -84,6 +84,11 @@ class RagAgent:
             input_tokens=in_tokens,
             output_tokens=out_tokens,
             tool_calls=calls if self.use_tools else None,
+            retrieved=[{"ref": h.ref, "title": h.title, "effective_date": h.effective_date,
+                        "score": round(h.score, 5), "similarity": h.similarity, "signals": h.signals,
+                        "body": h.body} for h in pkg.hits],
+            lessons=[{"ref": h.ref, "category": h.category, "lesson": h.lesson, "similarity": h.similarity}
+                     for h in lessons],
             latency_s=round(time.perf_counter() - start, 3),
             retrieved_docs=pkg.documents,
             retrieved_refs=pkg.refs,

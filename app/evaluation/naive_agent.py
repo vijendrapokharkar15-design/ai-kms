@@ -37,6 +37,9 @@ class AgentAnswer:
     lesson_categories: list[str] = field(default_factory=list)
     # Filled by the tools agent only: [{"tool", "arguments", "output"}]
     tool_calls: list[dict] | None = None
+    # Explanation details for the demo (not stored in evaluation results):
+    retrieved: list[dict] | None = None   # sections with scores
+    lessons: list[dict] | None = None     # lesson texts used
 
 
 def build_system_prompt(docs: list[Document]) -> str:

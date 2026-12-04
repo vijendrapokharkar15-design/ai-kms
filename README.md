@@ -125,11 +125,27 @@ python -m app.evaluation.run_baseline --agent tools
 python -m app.learning.review edit ERR-000255 --by vijendra --resolution mitigated --note "..."
 ```
 
+## Demo (Streamlit)
+```powershell
+pip install -r requirements.txt
+streamlit run demo/app.py        # run from the project folder; opens http://localhost:8501
+```
+- **Ask**: replay saved answers (free, no API key) or ask live; compare two agents side by side;
+  see retrieved sections, lessons, tool calls, tokens and the context snapshot for every answer.
+- **Journey**: accuracy and tokens per stage on the golden and holdout sets, every question and run.
+- **Error memory**: errors, lessons, conflict reviews, and the audit-trail story of each mistake.
+- **Record explorer**: control record, version history, audit trail and relations for any ref.
+
+The demo never approves, rejects or edits knowledge. Live answers append context snapshots, like the agents do.
+`DEMO_LIVE_LIMIT` (default 20) caps live questions per session.
+
 ## Roadmap
 - [x] Step A: environment setup
 - [x] Stage 1: control records and governance write path
 - [x] Step 0: baseline golden set (run it, see below)
 - [x] Stage 2: ingestion, conflict review, hybrid retrieval, context builder
 - [x] Stage 3: error memory, lessons, pre-flight check (holdout set for fair measurement)
+- [x] Demo part 1: local Streamlit app
+- [ ] Demo part 2: hosted database and public deployment
 - [ ] Stage 4: learning and review console
 - [ ] Stage 5: evaluation dashboard
