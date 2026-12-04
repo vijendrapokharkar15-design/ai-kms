@@ -4,6 +4,37 @@ Long-term memory, error memory and learning engine for AI agents. It manages
 what the system knows, what it learned, and what went wrong, so mistakes are
 not repeated, context stays small and every change is auditable.
 
+**Live demo:** https://ai-kms-vijendra.streamlit.app/ (first load may take ~30 s while the app wakes up)
+
+## Results
+
+Built and measured on a fictional company handbook (25 documents with planted traps: outdated
+policies, contradictions, VAT thresholds, buried exceptions). Every stage answered the same 40 golden
+questions (3 runs each); from Stage 2 on, also 17 **holdout** questions that test the same mistake
+patterns with different facts and were never used for learning.
+
+| Stage | Golden accuracy | Holdout accuracy | Input tokens per question |
+|---|---|---|---|
+| Naive: whole handbook in the prompt | 72.5% | n/a | 3,658 |
+| Retrieval + human-approved supersession | 84.2% | 76.5% | 611 (-83%) |
+| + lessons from validated mistakes | 87.5% | 78.4% | 623 |
+| + deterministic arithmetic tools | **90.8%** | **82.4%** | 1,202 |
+
+What the numbers showed:
+- **Retrieval** cut tokens by 83% and fixed every contradiction question, because outdated sections are
+  superseded (with human approval) and never retrieved.
+- **Lessons** fixed procedural mistakes on unseen questions (cut-off date logic), but **not** arithmetic.
+  The system flagged its own failing lessons when the mistakes recurred; they were reclassified as
+  model limitations.
+- **Tools** fixed those limitations: golden VAT/threshold accuracy went from 25% (naive) to 75%.
+  They cost about twice the tokens and have a small side effect on day-counting questions
+  (documented in [ADR 0006](docs/adr/0006-arithmetic-tools.md)).
+- Graded by a rule check plus an independent judge model; the judge itself was audited and corrected
+  ([ADR 0003](docs/adr/0003-baseline-evaluation.md)). Regressions are reported, not hidden.
+
+Stack: Python, FastAPI, PostgreSQL + pgvector, SQLAlchemy/Alembic, OpenAI (gpt-4o-mini, text-embedding-3-small),
+Streamlit, pytest (129 tests). Design decisions are recorded in [docs/adr](docs/adr).
+
 ## Architecture (six layers)
 1. Interfaces: agents/apps via API, human review console
 2. Orchestration / context builder
