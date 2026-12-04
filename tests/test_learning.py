@@ -167,3 +167,49 @@ def test_errors_api_report_and_merge(client):
         assert listed[0]["recurrence_count"] == 2
     finally:
         client.app.dependency_overrides.clear()
+
+
+# ---------- task-level deduplication ----------
+
+def test_same_task_recurrence_keeps_human_category_and_skips_llm(session):
+    project = "learning-task-dedup"
+    capture(session, mistakes_from_results(_results(ROWS), "run-1"), fake_classifier, FakeEmbedder(),
+            project_id=project)
+    errors = {e.content["error_category"]: e for e in review.list_errors(session, "captured", project)}
+    # A human re-classifies the over-refusal error and validates it.
+    refusal = errors["over_refusal"]
+    review.edit(session, refusal.ref, "vijendra", category="question_ambiguity", lesson_class="knowledge_gap")
+    review.validate(session, refusal.ref, "vijendra")
+
+    calls = []
+
+    def counting_classifier(m):
+        calls.append(m.occurrence)
+        return fake_classifier(m)
+
+    later = capture(session, mistakes_from_results(_results(ROWS), "run-2"), counting_classifier, FakeEmbedder(),
+                    project_id=project)
+    assert later.created == []                       # no duplicates, even though the LLM would disagree
+    assert calls == []                               # every task was already known: no LLM calls at all
+    session.refresh(refusal)
+    assert refusal.content["error_category"] == "question_ambiguity"  # the human decision stands
+    assert refusal.content["recurrence_count"] == 4  # T23 + T27, in two runs
+    assert review.seen_in(refusal.content["occurrences"]) == "T23 x2, T27 x2"
+
+
+def test_archived_errors_do_not_capture_recurrences(session):
+    project = "learning-task-archived"
+    capture(session, mistakes_from_results(_results(ROWS), "run-1"), fake_classifier, FakeEmbedder(),
+            project_id=project)
+    date_err = next(e for e in review.list_errors(session, "captured", project)
+                    if e.content["error_category"] == "date_arithmetic")
+    review.reject(session, date_err.ref, "vijendra", "duplicate")
+    later = capture(session, mistakes_from_results(_results(ROWS), "run-2"), fake_classifier, FakeEmbedder(),
+                    project_id=project)
+    assert len(later.created) == 1                   # T33 starts a fresh error; the archived one stays closed
+
+
+def test_user_reports_are_not_matched_by_task():
+    from app.learning.capture import task_id_of
+    assert task_id_of("20261204-141433_learning-b1500-k8:T29") == "T29"
+    assert task_id_of("report:1b2c3d") is None

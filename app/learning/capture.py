@@ -167,6 +167,42 @@ def find_similar_error(session: Session, category: str, vector: list[float], pro
     return best
 
 
+def task_id_of(occurrence: str) -> str | None:
+    """'<run folder>:T28' -> 'T28'. User reports ('report:<uuid>') have no task."""
+    prefix, _, task_id = occurrence.rpartition(":")
+    return task_id if prefix and prefix != "report" else None
+
+
+def find_error_for_task(session: Session, task_id: str, project_id: str) -> Record | None:
+    """An open error that already covers this evaluation task (in any earlier run).
+
+    A failure on the same task is a recurrence of that error, and keeps its human-validated
+    category instead of a fresh LLM guess. Validated errors win over captured ones.
+    """
+    rows = session.execute(select(Record).where(
+        Record.project_id == project_id,
+        Record.record_type == RecordType.ERROR.value,
+        Record.lifecycle_status.notin_(INACTIVE),
+    )).scalars().all()
+    matches = [r for r in rows if task_id in {task_id_of(o) for o in r.content.get("occurrences", [])}]
+    if not matches:
+        return None
+    rank = {LifecycleStatus.VALIDATED.value: 0, LifecycleStatus.ACTIVE.value: 0}
+    return sorted(matches, key=lambda r: (rank.get(r.lifecycle_status, 1),
+                                          -r.content.get("recurrence_count", 1), r.ref))[0]
+
+
+def _record_recurrence(session: Session, existing: Record, m: Mistake, actor: str, why: str,
+                       result: CaptureResult) -> None:
+    content = dict(existing.content)
+    content["recurrence_count"] = content.get("recurrence_count", 1) + 1
+    content["occurrences"] = [*content.get("occurrences", []), m.occurrence]
+    service.update_record(session, existing.record_id, RecordUpdate(
+        actor=actor, reason=f"Recurrence: {m.occurrence} ({why})", content=content))
+    result.merged.append((m.occurrence, existing.ref))
+    result.lessons_flagged.extend(_flag_lessons(session, existing, m.occurrence, actor))
+
+
 def capture(session: Session, mistakes: list[Mistake], classifier, embedder: Embedder,
             project_id: str = "quillmere", actor: str = ACTOR) -> CaptureResult:
     result = CaptureResult()
@@ -175,6 +211,14 @@ def capture(session: Session, mistakes: list[Mistake], classifier, embedder: Emb
             result.skipped.append(m.occurrence)
             continue
 
+        # 1) Same task failed before: recurrence of that error. No LLM call, human category kept.
+        task_id = task_id_of(m.occurrence)
+        existing = find_error_for_task(session, task_id, project_id) if task_id else None
+        if existing:
+            _record_recurrence(session, existing, m, actor, f"same task {task_id}", result)
+            continue
+
+        # 2) New task: classify, then merge if it matches a known pattern.
         c = classifier(m)
         text = dedup_text(c.category, c.description, c.root_cause)
         vector = embedder.embed([text])[0]
@@ -182,13 +226,7 @@ def capture(session: Session, mistakes: list[Mistake], classifier, embedder: Emb
 
         if similar:
             existing, sim = similar
-            content = dict(existing.content)
-            content["recurrence_count"] = content.get("recurrence_count", 1) + 1
-            content["occurrences"] = [*content.get("occurrences", []), m.occurrence]
-            service.update_record(session, existing.record_id, RecordUpdate(
-                actor=actor, reason=f"Recurrence: {m.occurrence} (similarity {sim:.2f})", content=content))
-            result.merged.append((m.occurrence, existing.ref))
-            result.lessons_flagged.extend(_flag_lessons(session, existing, m.occurrence, actor))
+            _record_recurrence(session, existing, m, actor, f"similarity {sim:.2f}", result)
             continue
 
         record = service.create_record(session, RecordCreate(

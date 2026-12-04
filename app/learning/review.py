@@ -11,6 +11,7 @@ Usage:
 
 import argparse
 import sys
+from collections import Counter
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -77,6 +78,12 @@ def reject(session: Session, ref: str, by: str, note: str) -> Record:
         target_status=LifecycleStatus.ARCHIVED, actor=by, reason=f"Rejected in review: {note}"))
 
 
+def seen_in(occurrences: list[str]) -> str:
+    """['run1:T28', 'run2:T28', 'run1:T29'] -> 'T28 x2, T29'"""
+    counts = Counter("report" if o.startswith("report:") else o.rsplit(":", 1)[-1] for o in occurrences)
+    return ", ".join(f"{k} x{n}" if n > 1 else k for k, n in sorted(counts.items()))
+
+
 def _print(rec: Record, full: bool = False) -> None:
     c = rec.content
     print(f"\n{rec.ref} [{rec.lifecycle_status}] {c.get('error_category')}  x{c.get('recurrence_count', 1)}"
@@ -84,7 +91,7 @@ def _print(rec: Record, full: bool = False) -> None:
     print(f"  What:       {c.get('description')}")
     print(f"  Root cause: {c.get('root_cause')}")
     print(f"  Prevent:    {c.get('preventive_action')}")
-    print(f"  Seen in:    {', '.join(o.split(':')[-1] for o in c.get('occurrences', []))}")
+    print(f"  Seen in:    {seen_in(c.get('occurrences', []))}")
     if full:
         print(f"  Question:   {c.get('question')}")
         print(f"  Wrong:      {c.get('wrong_answer')}")
