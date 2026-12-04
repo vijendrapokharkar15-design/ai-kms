@@ -6,14 +6,18 @@ from sqlalchemy.orm import Session
 
 from app.db import get_session
 from app.governance.router import router as records_router
+from app.ingestion.router import router as ingestion_router
+from app.retrieval.router import router as retrieval_router
 
 app = FastAPI(
     title="AI Knowledge Management System",
-    version="0.2.0",
+    version="0.3.0",
     description="Long-term memory, error memory and learning engine for AI agents.",
 )
 
 app.include_router(records_router)
+app.include_router(ingestion_router)
+app.include_router(retrieval_router)
 
 
 @app.get("/health")

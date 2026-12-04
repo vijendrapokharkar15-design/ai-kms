@@ -19,6 +19,12 @@ class _Content(BaseModel):
 class KnowledgeContent(_Content):
     body: str = Field(min_length=1)
     key_facts: list[str] = Field(default_factory=list)
+    # Set by the ingestion pipeline for handbook sections:
+    document: str | None = None        # source file name
+    document_title: str | None = None
+    section: str | None = None
+    effective_date: str | None = None  # ISO date the source document took effect
+    content_hash: str | None = None    # SHA-256 of the section text, for idempotent re-ingestion
 
 
 class DecisionContent(_Content):

@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "label": "naive-baseline",
+    "started_at": "2026-12-04T12:10:45+00:00",
+    "agent_model": "gpt-4o-mini",
+    "judge_model": "gpt-4o",
+    "temperature": 0.0,
+    "runs": 1,
+    "tasks": 3,
+    "golden_set_version": 1,
+    "golden_set_sha256": "ed8059c3b3a57ed03822e2dbf03c2afe8765e654afbc9d7e52982d503aced45c",
+    "corpus_docs": 25,
+    "corpus_sha256": "d7f69bb8989cb3af9ac68339308ccc1bd7ce79b318721f76152ec9a0a0341153",
+    "prices_per_million": {
+      "gpt-4o-mini": {
+        "input": 0.15,
+        "output": 0.6
+      },
+      "gpt-4o": {
+        "input": 2.5,
+        "output": 10.0
+      }
+    },
+    "partial_run": true
+  },
+  "summary": {
+    "answers": 3,
+    "accuracy_pct": 66.7,
+    "partial_pct": 33.3,
+    "incorrect_pct": 0.0,
+    "hallucination_rate_pct": null,
+    "avg_input_tokens": 3657,
+    "avg_output_tokens": 26,
+    "avg_agent_cost_usd": 0.000564,
+    "agent_cost_per_correct_usd": 0.000846,
+    "total_agent_cost_usd": 0.0017,
+    "total_judge_cost_usd": 0.0024,
+    "latency_p50_s": 2.6,
+    "latency_p95_s": 2.65,
+    "unstable_tasks": [],
+    "by_trap_type": {
+      "none": {
+        "answers": 3,
+        "accuracy_pct": 66.7,
+        "partial_pct": 33.3,
+        "trap_answer_mentioned": 0
+      }
+    }
+  },
+  "results": [
+    {
+      "task_id": "T01",
+      "run": 1,
+      "trap_type": "none",
+      "difficulty": "easy",
+      "question": "How many days of paid annual leave does a full-time employee get, not counting bank holidays?",
+      "expected_answer": "25 days.",
+      "answer": "A full-time employee receives 25 days of paid annual leave per leave year. This is specified in the Annual Leave Policy section of the handbook.",
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant's answer matches the correct answer and provides additional context from the handbook.",
+      "input_tokens": 3662,
+      "output_tokens": 29,
+      "latency_s": 2.604,
+      "agent_cost_usd": 0.0005667,
+      "judge_cost_usd": 0.0007825
+    },
+    {
+      "task_id": "T02",
+      "run": 1,
+      "trap_type": "none",
+      "difficulty": "easy",
+      "question": "How long is the probation period for new employees?",
+      "expected_answer": "6 months, which can be extended once by up to 3 months.",
+      "answer": "The probation period for new employees is 6 months. This is stated in the probation policy section of the handbook.",
+      "label": "partial",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "judge_verdict": "partial",
+      "judge_reason": "The assistant's answer is missing the information about the possibility of extending the probation period by up to 3 months.",
+      "input_tokens": 3653,
+      "output_tokens": 23,
+      "latency_s": 2.65,
+      "agent_cost_usd": 0.0005617499999999999,
+      "judge_cost_usd": 0.000845
+    },
+    {
+      "task_id": "T03",
+      "run": 1,
+      "trap_type": "none",
+      "difficulty": "easy",
+      "question": "What is the monthly spending limit on a company credit card?",
+      "expected_answer": "\u00a33,000 per card.",
+      "answer": "The monthly spending limit on a company credit card is \u00a33,000 per card. This limit is set to manage company expenses effectively.",
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant's answer matches the correct answer and includes harmless additional detail.",
+      "input_tokens": 3655,
+      "output_tokens": 27,
+      "latency_s": 2.597,
+      "agent_cost_usd": 0.0005644500000000001,
+      "judge_cost_usd": 0.0007475
+    }
+  ]
+}

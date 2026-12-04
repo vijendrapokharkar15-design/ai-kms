@@ -8,6 +8,7 @@ from sqlalchemy import create_engine
 from app.config import get_settings
 from app.db import Base
 import app.governance.models  # noqa: F401  (registers tables on Base.metadata)
+import app.retrieval.models  # noqa: F401
 
 config = context.config
 if config.config_file_name is not None:

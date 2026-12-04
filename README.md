@@ -76,11 +76,36 @@ docs/adr/            architecture decision records
 
 Needs `approved_by`: making a rule active, editing an active rule, deleting, restoring from archive, rollback.
 
+## Baseline evaluation (Step 0)
+Fictional handbook in `eval/corpus/`, 40 frozen test questions in `eval/golden_set.yaml`.
+
+```powershell
+python -m app.evaluation.run_baseline --limit 3 --runs 1   # quick check (a few cents at most)
+python -m app.evaluation.run_baseline                      # full baseline: 40 tasks x 3 runs
+```
+Results go to `eval/results/<timestamp>_naive-baseline/` (`report.md` + `results.json`).
+
+If the grading rules change, re-grade saved answers without re-running the agent:
+```powershell
+python -m app.evaluation.rescore eval/results/<run-folder>
+```
+
+## Stage 2: ingestion, review and retrieval
+```powershell
+alembic upgrade head                                  # adds embeddings, search index, review queue
+python -m app.ingestion.ingest eval/corpus            # sections -> governed records + embeddings + conflict check
+python -m app.ingestion.review list                   # read each conflict candidate
+python -m app.ingestion.review approve 1 --by vijendra
+python -m app.ingestion.review reject 2 --by vijendra --note "different topic"
+python -m app.evaluation.run_baseline --agent rag     # evaluate the retrieval agent
+```
+API: `GET /search?q=...`, `POST /context`, `POST /ingest`, `GET /review`, `POST /review/{id}/approve|reject`.
+
 ## Roadmap
 - [x] Step A: environment setup
 - [x] Stage 1: control records and governance write path
-- [ ] Step 0: baseline golden set
-- [ ] Stage 2: ingestion and context builder
+- [x] Step 0: baseline golden set (run it, see below)
+- [x] Stage 2: ingestion, conflict review, hybrid retrieval, context builder
 - [ ] Stage 3: episodes and error memory
 - [ ] Stage 4: learning and review console
 - [ ] Stage 5: evaluation dashboard

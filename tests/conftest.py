@@ -46,3 +46,25 @@ def client():
 
     with TestClient(app) as c:
         yield c
+
+
+@pytest.fixture(scope="session")
+def handbook():
+    """The real handbook ingested into project "quillmere", with planted conflicts approved,
+    exactly as a user would do it. Uses offline fakes for embeddings and the conflict check."""
+    from pathlib import Path
+
+    from app.db import SessionLocal
+    from app.ingestion import review
+    from app.ingestion.conflicts import detect_conflicts
+    from app.ingestion.pipeline import ingest_folder
+    from tests.fakes import FakeEmbedder, fake_conflict_checker
+
+    embedder = FakeEmbedder()
+    with SessionLocal() as session:
+        ingest_folder(session, Path("eval/corpus"), embedder, project_id="quillmere")
+        for item in detect_conflicts(session, fake_conflict_checker, project_id="quillmere"):
+            session.refresh(item)
+            if item.status == "pending":
+                review.approve(session, item.review_id, "test-reviewer")
+    return embedder

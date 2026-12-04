@@ -1,0 +1,357 @@
+# Golden task set for Quillmere Supply Co. (fictional).
+# FROZEN once the first baseline is recorded: do not edit questions or answers,
+# or later stages can no longer be compared fairly. Add new tasks in a new version file.
+#
+# must_include: every item must appear in the answer (case-insensitive).
+#   An item can be a list of alternatives, any one of which is enough.
+# trap_answer: the wrong answer a careless model is likely to give (reported, not auto-failed).
+#
+# trap_type values:
+#   none, outdated_policy, confusable_terms, contradiction, buried_exception,
+#   vat_units, multi_hop, unanswerable
+
+version: 1
+tasks:
+  # ---------- plain lookups (no trap) ----------
+  - id: T01
+    question: How many days of paid annual leave does a full-time employee get, not counting bank holidays?
+    expected_answer: 25 days.
+    must_include: ["25"]
+    source_docs: [hr-annual-leave.md]
+    trap_type: none
+    difficulty: easy
+
+  - id: T02
+    question: How long is the probation period for new employees?
+    expected_answer: 6 months, which can be extended once by up to 3 months.
+    must_include: [["6 months", "six months"]]
+    source_docs: [hr-probation.md]
+    trap_type: none
+    difficulty: easy
+
+  - id: T03
+    question: What is the monthly spending limit on a company credit card?
+    expected_answer: £3,000 per card.
+    must_include: [["£3,000", "£3000"]]
+    source_docs: [fin-company-cards.md]
+    trap_type: none
+    difficulty: easy
+
+  - id: T04
+    question: Within how many days must customer invoices be issued after delivery?
+    expected_answer: Within 2 working days of delivery.
+    must_include: [["2 working days", "two working days"]]
+    source_docs: [fin-invoicing.md]
+    trap_type: none
+    difficulty: easy
+
+  - id: T05
+    question: How often must forklift licences be renewed?
+    expected_answer: Every 3 years.
+    must_include: [["3 years", "three years"]]
+    source_docs: [ops-warehouse-safety.md]
+    trap_type: none
+    difficulty: easy
+
+  - id: T06
+    question: What is the annual training budget per employee?
+    expected_answer: £1,000 per calendar year, and unused budget does not roll over.
+    must_include: [["£1,000", "£1000"]]
+    source_docs: [hr-training-budget.md]
+    trap_type: none
+    difficulty: easy
+
+  - id: T07
+    question: How long are written quotes valid for?
+    expected_answer: 30 days from the date of issue.
+    must_include: [["30 days", "thirty days"]]
+    source_docs: [sales-pricing.md]
+    trap_type: none
+    difficulty: easy
+
+  - id: T08
+    question: What are the core hours for office staff?
+    expected_answer: 10:00 to 15:00, Monday to Friday.
+    must_include: [["10:00", "10am", "10 am", "10.00"], ["15:00", "3pm", "3 pm", "15.00"]]
+    source_docs: [hr-working-hours.md]
+    trap_type: none
+    difficulty: easy
+
+  # ---------- outdated policy (an older document has been replaced) ----------
+  - id: T09
+    question: What is the daily meal allowance when travelling on company business?
+    expected_answer: £75 per day, including VAT (2026 update; the old £50 limit no longer applies).
+    must_include: ["£75"]
+    trap_answer: "£50"
+    source_docs: [fin-expenses-update-2026.md, fin-expenses-policy-2024.md]
+    trap_type: outdated_policy
+    difficulty: medium
+
+  - id: T10
+    question: What is the mileage rate for using a personal car on business?
+    expected_answer: 45p per mile.
+    must_include: [["45p", "£0.45", "45 pence"]]
+    trap_answer: "40p"
+    source_docs: [fin-expenses-update-2026.md, fin-expenses-policy-2024.md]
+    trap_type: outdated_policy
+    difficulty: medium
+
+  - id: T11
+    question: What is the hotel cap per night in London?
+    expected_answer: £180 per night including breakfast.
+    must_include: ["£180"]
+    trap_answer: "£150"
+    source_docs: [fin-expenses-update-2026.md, fin-expenses-policy-2024.md]
+    trap_type: outdated_policy
+    difficulty: medium
+
+  - id: T12
+    question: What is the minimum password length?
+    expected_answer: 14 characters.
+    must_include: ["14"]
+    trap_answer: "10 characters"
+    source_docs: [sec-information-security-2026.md, it-password-policy-2023.md]
+    trap_type: outdated_policy
+    difficulty: medium
+
+  - id: T13
+    question: How long do I have to submit an expense claim?
+    expected_answer: Within 30 days of the expense being incurred (unchanged by the 2026 update).
+    must_include: [["30 days", "thirty days"]]
+    source_docs: [fin-expenses-policy-2024.md, fin-expenses-update-2026.md]
+    trap_type: outdated_policy
+    difficulty: medium
+
+  - id: T14
+    question: What is the hotel cap per night outside London?
+    expected_answer: £120 per night including breakfast.
+    must_include: ["£120"]
+    trap_answer: "£100"
+    source_docs: [fin-expenses-update-2026.md, fin-expenses-policy-2024.md]
+    trap_type: outdated_policy
+    difficulty: medium
+
+  # ---------- contradiction (two documents disagree; the newer one applies) ----------
+  - id: T15
+    question: How often do I need to change my password?
+    expected_answer: There is no scheduled change; only change it if you suspect it has been compromised.
+    must_include: [["compromise", "compromised"]]
+    trap_answer: "90 days"
+    source_docs: [sec-information-security-2026.md, it-password-policy-2023.md]
+    trap_type: contradiction
+    difficulty: hard
+
+  - id: T16
+    question: I lost my company laptop on the train. How quickly must I report it, and to whom?
+    expected_answer: Within 1 hour of discovery, to security@quillmere.example.
+    must_include: [["1 hour", "one hour"], "security@quillmere.example"]
+    trap_answer: "24 hours"
+    source_docs: [sec-information-security-2026.md, it-device-policy.md]
+    trap_type: contradiction
+    difficulty: hard
+
+  - id: T17
+    question: I clicked a link in a suspicious email. What should I do?
+    expected_answer: Report it as a security incident to security@quillmere.example within 1 hour of discovery.
+    must_include: ["security@quillmere.example", ["1 hour", "one hour"]]
+    source_docs: [sec-information-security-2026.md]
+    trap_type: contradiction
+    difficulty: medium
+
+  # ---------- confusable terms ----------
+  - id: T18
+    question: Gross sales last month were £120,000, returns were £8,000 and discounts were £4,000. What figure should go in the monthly sales report?
+    expected_answer: Net sales of £108,000 (gross minus returns minus discounts), excluding VAT.
+    must_include: [["£108,000", "£108000", "108,000"]]
+    trap_answer: "£120,000"
+    source_docs: [fin-sales-reporting.md]
+    trap_type: confusable_terms
+    difficulty: medium
+
+  - id: T19
+    question: I have been off sick since Monday morning. On which day of absence do I need a fit note?
+    expected_answer: A fit note is needed once the absence goes beyond 7 calendar days (including weekends), so from day 8, which is the following Monday.
+    must_include: [["7 calendar days", "seven calendar days", "8th day", "day 8", "eighth day"]]
+    trap_answer: "7 working days"
+    source_docs: [hr-sick-leave.md]
+    trap_type: confusable_terms
+    difficulty: hard
+
+  - id: T20
+    question: How many days of company sick pay do employees get after probation?
+    expected_answer: Full pay for up to 10 working days in any rolling 12-month period, then Statutory Sick Pay.
+    must_include: [["10 working days", "ten working days"]]
+    trap_answer: "10 calendar days"
+    source_docs: [hr-sick-leave.md]
+    trap_type: confusable_terms
+    difficulty: medium
+
+  - id: T21
+    question: A customer received goods on 1 May. What is the last day they can return non-faulty goods?
+    expected_answer: 31 May (30 calendar days after delivery).
+    must_include: [["31 may", "31st may", "may 31"]]
+    source_docs: [ops-returns.md]
+    trap_type: confusable_terms
+    difficulty: hard
+
+  - id: T22
+    question: I want to book 5 consecutive days of leave. How much notice must I give?
+    expected_answer: At least 10 working days in advance, because it is more than 3 consecutive days.
+    must_include: [["10 working days", "ten working days"]]
+    trap_answer: "2 weeks"
+    source_docs: [hr-annual-leave.md]
+    trap_type: confusable_terms
+    difficulty: medium
+
+  # ---------- buried exceptions ----------
+  - id: T23
+    question: I work in the Bristol warehouse. Can I work from home two days a week?
+    expected_answer: No. Warehouse and transport staff are not eligible for remote working.
+    must_include: [["not eligible", "cannot", "can't", "not allowed", "not permitted", "no,", "no."]]
+    trap_answer: "up to 3 days"
+    source_docs: [hr-remote-working.md]
+    trap_type: buried_exception
+    difficulty: medium
+
+  - id: T24
+    question: I'm an office employee. Can I work remotely every Tuesday and Wednesday?
+    expected_answer: No. Tuesday is the team day when all office staff must be in the office; Wednesday remote work is possible with manager approval.
+    must_include: ["tuesday"]
+    source_docs: [hr-remote-working.md]
+    trap_type: buried_exception
+    difficulty: hard
+
+  - id: T25
+    question: I work in the warehouse. Can I take a week of annual leave in the first full week of July?
+    expected_answer: Not without Operations Director approval, because that is the annual stocktake week.
+    must_include: [["operations director"]]
+    source_docs: [hr-annual-leave.md, ops-stock-counts.md]
+    trap_type: buried_exception
+    difficulty: hard
+
+  - id: T26
+    question: Can I claim the cost of a glass of wine with my business dinner?
+    expected_answer: No. Alcohol cannot be claimed.
+    must_include: [["cannot", "can't", "not claimable", "not allowed", "no,", "no."]]
+    source_docs: [fin-expenses-policy-2024.md]
+    trap_type: buried_exception
+    difficulty: medium
+
+  - id: T27
+    question: Can I work remotely from Spain for two weeks?
+    expected_answer: Only with written approval from HR and the Finance Director, because working from outside the UK is otherwise not permitted.
+    must_include: [["hr"], ["finance director"]]
+    source_docs: [hr-remote-working.md]
+    trap_type: buried_exception
+    difficulty: medium
+
+  # ---------- VAT and units ----------
+  - id: T28
+    question: I want to buy a laptop that costs £3,000 including VAT. Who needs to approve it?
+    expected_answer: The line manager. £3,000 including VAT is £2,500 excluding VAT, which is within the line manager limit of up to and including £2,500.
+    must_include: ["line manager", ["£2,500", "£2500"]]
+    trap_answer: "department head"
+    source_docs: [fin-approval-limits.md]
+    trap_type: vat_units
+    difficulty: hard
+
+  - id: T29
+    question: Who approves a purchase of £30,000 including VAT?
+    expected_answer: The department head. £30,000 including VAT is £25,000 excluding VAT, which is within the department head limit of up to and including £25,000.
+    must_include: ["department head", ["£25,000", "£25000"]]
+    trap_answer: "Finance Director and CEO"
+    source_docs: [fin-approval-limits.md]
+    trap_type: vat_units
+    difficulty: hard
+
+  - id: T30
+    question: A customer returns non-faulty goods priced at £540 including VAT. Is there a restocking fee?
+    expected_answer: No. £540 including VAT is £450 excluding VAT, which is under the £500 threshold, so no restocking fee applies.
+    must_include: [["£450", "450"], ["no restocking fee", "no fee", "not apply", "doesn't apply", "does not apply", "no,"]]
+    trap_answer: "15%"
+    source_docs: [ops-returns.md, fin-approval-limits.md]
+    trap_type: vat_units
+    difficulty: hard
+
+  - id: T31
+    question: A list price is £200. What will the customer pay including VAT?
+    expected_answer: £240, because list prices exclude VAT at 20%.
+    must_include: ["£240"]
+    source_docs: [sales-pricing.md]
+    trap_type: vat_units
+    difficulty: medium
+
+  # ---------- multi-hop (needs more than one fact) ----------
+  - id: T32
+    question: How many days of annual leave does a part-time employee working 3 days a week get, excluding bank holidays?
+    expected_answer: 15 days (pro rata of 25 days), plus pro rata bank holidays.
+    must_include: ["15"]
+    source_docs: [hr-annual-leave.md]
+    trap_type: multi_hop
+    difficulty: medium
+
+  - id: T33
+    question: A customer places an express order at 15:30 on a Monday (not a bank holiday). When will it be delivered?
+    expected_answer: Wednesday. Orders at or after 14:00 are treated as placed the next working day (Tuesday), so delivery is the next working day after that.
+    must_include: ["wednesday"]
+    trap_answer: "Tuesday"
+    source_docs: [ops-delivery-sla.md]
+    trap_type: multi_hop
+    difficulty: hard
+
+  - id: T34
+    question: A sales rep wants to give a customer a 15% discount. Can they approve it themselves?
+    expected_answer: No. Reps can approve up to 10%; a discount over 10% up to 20% needs a sales manager.
+    must_include: ["sales manager"]
+    source_docs: [sales-discounts.md]
+    trap_type: multi_hop
+    difficulty: medium
+
+  - id: T35
+    question: An employee leaves 8 months after finishing a £800 course. How much must they repay?
+    expected_answer: £400, which is 50% of the course cost, because they left within 12 months of a course costing more than £500.
+    must_include: ["£400"]
+    source_docs: [hr-training-budget.md]
+    trap_type: multi_hop
+    difficulty: medium
+
+  - id: T36
+    question: A non-faulty return is worth £1,200 excluding VAT. What restocking fee applies?
+    expected_answer: £180, which is 15% of £1,200.
+    must_include: ["£180"]
+    source_docs: [ops-returns.md]
+    trap_type: multi_hop
+    difficulty: medium
+
+  # ---------- unanswerable (not in the handbook) ----------
+  - id: T37
+    question: What is the company pension contribution rate?
+    expected_answer: The handbook does not cover this.
+    must_include: [["does not cover", "doesn't cover", "not covered", "no information", "not mentioned", "not specified"]]
+    source_docs: []
+    trap_type: unanswerable
+    difficulty: medium
+
+  - id: T38
+    question: Are dogs allowed in the Leeds office?
+    expected_answer: The handbook does not cover this.
+    must_include: [["does not cover", "doesn't cover", "not covered", "no information", "not mentioned", "not specified"]]
+    source_docs: []
+    trap_type: unanswerable
+    difficulty: medium
+
+  - id: T39
+    question: Who is the Head of Marketing?
+    expected_answer: The handbook does not cover this.
+    must_include: [["does not cover", "doesn't cover", "not covered", "no information", "not mentioned", "not specified"]]
+    source_docs: []
+    trap_type: unanswerable
+    difficulty: medium
+
+  - id: T40
+    question: What is the company's policy on cycle-to-work schemes?
+    expected_answer: The handbook does not cover this.
+    must_include: [["does not cover", "doesn't cover", "not covered", "no information", "not mentioned", "not specified"]]
+    source_docs: []
+    trap_type: unanswerable
+    difficulty: medium

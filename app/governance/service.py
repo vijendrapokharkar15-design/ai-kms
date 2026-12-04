@@ -211,7 +211,7 @@ def create_record(session: Session, data: RecordCreate) -> Record:
         session.add(record)
         session.flush()
         _write_version(session, record, data.actor, data.reason or "created")
-        _audit(session, actor=data.actor, action=AuditAction.CREATE, record=record, reason=data.reason,
+        _audit(session, actor=data.actor, action=AuditAction.CREATE, record=record, reason=data.reason or "created",
                details={"ref": record.ref, "record_type": record.record_type})
     return record
 
@@ -366,3 +366,38 @@ def relate_records(session: Session, source_id: uuid.UUID, data: RelationCreate)
         _audit(session, actor=data.actor, action=AuditAction.RELATE, record=source,
                details={"target_id": str(data.target_id), "relation_type": data.relation_type.value})
     return relation
+
+
+def link_supersession(session: Session, old_id: uuid.UUID, new_id: uuid.UUID, *, actor: str,
+                      approved_by: str | None, reason: str) -> Record:
+    """Mark an existing record as superseded by another existing record (e.g. an approved conflict).
+
+    Unlike supersede_record, the replacement already exists. Always needs a human approver.
+    """
+    if not approved_by:
+        raise ApprovalRequired("Marking a record as superseded needs approved_by")
+    with _transaction(session):
+        old = _get_for_update(session, old_id)
+        new = get_record(session, new_id)
+        if old_id == new_id:
+            raise InvalidContent("A record cannot supersede itself")
+        if LifecycleStatus(old.lifecycle_status) in lifecycle.FROZEN_STATES:
+            raise FrozenRecord(f"Record is already {old.lifecycle_status}")
+        if new.record_type != old.record_type:
+            raise InvalidContent("Records must be the same type")
+        if LifecycleStatus(new.lifecycle_status) != LifecycleStatus.ACTIVE:
+            raise InvalidTransition("The replacing record must be active")
+
+        previous_status = old.lifecycle_status
+        old.lifecycle_status = LifecycleStatus.SUPERSEDED.value
+        old.version += 1
+        old.updated_at = _now()
+        session.flush()
+        _write_version(session, old, actor, reason)
+
+        if session.get(RecordRelation, (new.record_id, old.record_id, RelationType.SUPERSEDES.value)) is None:
+            session.add(RecordRelation(source_id=new.record_id, target_id=old.record_id,
+                                       relation_type=RelationType.SUPERSEDES.value, created_by=actor))
+        _audit(session, actor=actor, action=AuditAction.SUPERSEDE, record=old, reason=reason,
+               approved_by=approved_by, details={"from": previous_status, "superseded_by": new.ref})
+    return old
