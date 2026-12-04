@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:  # `streamlit run demo/app.py` only puts demo/ on the path
+if str(ROOT) not in sys.path:  # `streamlit run demo/Home.py` only puts demo/ on the path
     sys.path.insert(0, str(ROOT))
 
 import streamlit as st  # noqa: E402

@@ -1,4 +1,4 @@
-"""Home page. Run from the project folder:  streamlit run demo/app.py"""
+"""Home page. Run from the project folder:  streamlit run demo/Home.py"""
 
 import sys
 from pathlib import Path

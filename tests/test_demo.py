@@ -12,7 +12,7 @@ from tests.test_evaluation import FakeClient
 from tests.test_lessons import _active_lessons
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = [str(ROOT / p) for p in ("demo/app.py", "demo/pages/1_Ask.py", "demo/pages/2_Journey.py",
+PAGES = [str(ROOT / p) for p in ("demo/Home.py", "demo/pages/1_Ask.py", "demo/pages/2_Journey.py",
                                  "demo/pages/3_Error_memory.py", "demo/pages/4_Record_explorer.py")]
 
 

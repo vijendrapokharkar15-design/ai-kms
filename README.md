@@ -128,7 +128,7 @@ python -m app.learning.review edit ERR-000255 --by vijendra --resolution mitigat
 ## Demo (Streamlit)
 ```powershell
 pip install -r requirements.txt
-streamlit run demo/app.py        # run from the project folder; opens http://localhost:8501
+streamlit run demo/Home.py       # run from the project folder; opens http://localhost:8501
 ```
 - **Ask**: replay saved answers (free, no API key) or ask live; compare two agents side by side;
   see retrieved sections, lessons, tool calls, tokens and the context snapshot for every answer.
