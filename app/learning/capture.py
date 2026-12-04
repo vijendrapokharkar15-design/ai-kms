@@ -99,6 +99,7 @@ class CaptureResult:
     created: list[str] = field(default_factory=list)      # refs of new error records
     merged: list[tuple[str, str]] = field(default_factory=list)  # (occurrence, existing ref)
     skipped: list[str] = field(default_factory=list)      # occurrences already captured
+    lessons_flagged: list[str] = field(default_factory=list)  # active lessons that failed to prevent a recurrence
 
 
 class LLMErrorClassifier:
@@ -187,6 +188,7 @@ def capture(session: Session, mistakes: list[Mistake], classifier, embedder: Emb
             service.update_record(session, existing.record_id, RecordUpdate(
                 actor=actor, reason=f"Recurrence: {m.occurrence} (similarity {sim:.2f})", content=content))
             result.merged.append((m.occurrence, existing.ref))
+            result.lessons_flagged.extend(_flag_lessons(session, existing, m.occurrence, actor))
             continue
 
         record = service.create_record(session, RecordCreate(
@@ -225,6 +227,26 @@ def capture(session: Session, mistakes: list[Mistake], classifier, embedder: Emb
                                         embedding=vector))
         result.created.append(record.ref)
     return result
+
+
+def _flag_lessons(session: Session, error: Record, occurrence: str, actor: str) -> list[str]:
+    """The mistake happened again although a lesson for it is active: send that lesson for review."""
+    from app.governance.enums import RelationType
+    from app.governance.models import RecordRelation
+    from app.governance.schemas import TransitionRequest
+
+    lesson_ids = session.execute(select(RecordRelation.source_id).where(
+        RecordRelation.target_id == error.record_id,
+        RecordRelation.relation_type == RelationType.DERIVED_FROM.value)).scalars().all()
+    flagged = []
+    for lesson_id in lesson_ids:
+        lesson = session.get(Record, lesson_id)
+        if lesson.lifecycle_status == LifecycleStatus.ACTIVE.value:
+            service.transition_record(session, lesson_id, TransitionRequest(
+                target_status=LifecycleStatus.UNDER_REVIEW, actor=actor,
+                reason=f"Mistake {error.ref} recurred despite this lesson: {occurrence}"))
+            flagged.append(lesson.ref)
+    return flagged
 
 
 # ---------- from evaluation results ----------

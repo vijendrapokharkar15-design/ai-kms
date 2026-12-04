@@ -32,6 +32,9 @@ class AgentAnswer:
     retrieved_refs: list[str] = field(default_factory=list)
     context_tokens: int | None = None
     snapshot_ref: str | None = None
+    # Filled by the learning agent only:
+    lesson_refs: list[str] | None = None
+    lesson_categories: list[str] = field(default_factory=list)
 
 
 def build_system_prompt(docs: list[Document]) -> str:

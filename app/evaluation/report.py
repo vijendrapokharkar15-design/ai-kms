@@ -52,8 +52,20 @@ def summarise(results: list[dict]) -> dict:
     with_retrieval = [r for r in results if r.get("primary_source_hit") is not None]
     context_tokens = [r["context_tokens"] for r in results if r.get("context_tokens") is not None]
 
+    known = [r for r in results if r.get("known_pattern")]
+    with_lessons = [r for r in results if r.get("lesson_refs") is not None]
+    known_with_lessons = [r for r in with_lessons if r.get("known_pattern")]
+
     return {
         "answers": n,
+        "repeated_error_rate_pct": _pct(sum(r["label"] != "correct" for r in known), len(known)) if known else None,
+        "known_pattern_answers": len(known),
+        "avg_lessons_injected": round(statistics.mean(len(r["lesson_refs"]) for r in with_lessons), 2)
+        if with_lessons else None,
+        "lesson_hit_rate_pct": _pct(sum(r.get("lesson_hit", False) for r in known_with_lessons),
+                                    len(known_with_lessons)) if known_with_lessons else None,
+        "lessons_on_unrelated_questions": sum(bool(r["lesson_refs"]) for r in with_lessons
+                                              if not r.get("known_pattern")) if with_lessons else None,
         "primary_source_hit_pct": _pct(sum(r["primary_source_hit"] for r in with_retrieval),
                                        len(with_retrieval)) if with_retrieval else None,
         "source_recall_pct": round(100 * statistics.mean(r["source_recall"] for r in with_retrieval), 1)
@@ -95,7 +107,9 @@ def to_markdown(meta: dict, summary: dict, results: list[dict], spot_check: int 
         f"- Run at: {meta['started_at']}",
         f"- Agent: `{meta['agent_model']}` (temperature {meta['temperature']}), "
         + ("naive: whole handbook in every prompt" if meta.get("agent", "naive") == "naive"
-           else f"rag: hybrid retrieval, context budget {meta.get('budget')} tokens, top {meta.get('top_k')} sections"),
+           else f"{meta.get('agent')}: hybrid retrieval, context budget {meta.get('budget')} tokens, "
+             f"top {meta.get('top_k')} sections" + (", + lessons from error memory"
+                                                     if meta.get("agent") == "learning" else "")),
         f"- Judge: `{meta['judge_model']}`, grading rules {meta.get('judge_version', 'v1')}"
         + (f" (re-scored from `{meta['rescored_from']}`)" if meta.get("rescored_from") else ""),
         f"- Tasks: {meta['tasks']} x {meta['runs']} runs = {s['answers']} answers",
@@ -124,6 +138,16 @@ def to_markdown(meta: dict, summary: dict, results: list[dict], spot_check: int 
             + (f" (missed: {', '.join(s['missed_primary_tasks'])})" if s['missed_primary_tasks'] else "") + " |",
             f"| Retrieval: all sources recall | {s['source_recall_pct']}% |",
             f"| Avg context tokens (handbook part of prompt) | {s['avg_context_tokens']:,} |",
+        ]
+    if s.get("repeated_error_rate_pct") is not None:
+        lines.append(f"| Repeated error rate (questions with a known mistake pattern) | "
+                     f"{s['repeated_error_rate_pct']}% of {s['known_pattern_answers']} answers |")
+    if s.get("avg_lessons_injected") is not None:
+        lines += [
+            f"| Lessons injected per question (avg) | {s['avg_lessons_injected']} |",
+            f"| Lesson hit rate (right lesson for a known pattern) | "
+            + (f"{s['lesson_hit_rate_pct']}%" if s['lesson_hit_rate_pct'] is not None else "n/a") + " |",
+            f"| Answers given a lesson with no known pattern | {s['lessons_on_unrelated_questions']} |",
         ]
     lines += [
         f"| Avg agent cost per task | ${s['avg_agent_cost_usd']:.6f} |",

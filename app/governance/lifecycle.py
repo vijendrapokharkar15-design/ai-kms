@@ -1,6 +1,6 @@
 """Lifecycle rules: which state moves are allowed, and which need a human approver."""
 
-from app.governance.enums import EpistemicStatus, LifecycleStatus as S
+from app.governance.enums import EpistemicStatus, LifecycleStatus as S, RecordType
 
 ALLOWED_TRANSITIONS: dict[S, set[S]] = {
     S.CAPTURED: {S.PROCESSING, S.VALIDATED, S.ARCHIVED, S.DELETED},
@@ -32,8 +32,11 @@ def is_operational_rule(epistemic_status: str, content: dict) -> bool:
     )
 
 
-def transition_needs_approval(current: S | str, target: S | str, epistemic_status: str, content: dict) -> bool:
+def transition_needs_approval(current: S | str, target: S | str, epistemic_status: str, content: dict,
+                              record_type: str | None = None) -> bool:
     current, target = S(current), S(target)
+    if target == S.ACTIVE and record_type == RecordType.LESSON:  # lessons change agent behaviour
+        return True
     if target == S.DELETED:
         return True
     if current == S.ARCHIVED and target == S.ACTIVE:  # restoring retired knowledge
@@ -44,10 +47,12 @@ def transition_needs_approval(current: S | str, target: S | str, epistemic_statu
 
 
 def update_needs_approval(lifecycle_status: str, epistemic_status_before: str, content_before: dict,
-                          epistemic_status_after: str, content_after: dict) -> bool:
-    """Changing an active rule, or turning an active record into a rule, needs a human approver."""
+                          epistemic_status_after: str, content_after: dict, record_type: str | None = None) -> bool:
+    """Changing an active rule or lesson, or turning an active record into a rule, needs a human approver."""
     if S(lifecycle_status) != S.ACTIVE:
         return False
+    if record_type == RecordType.LESSON:
+        return True
     return is_operational_rule(epistemic_status_before, content_before) or is_operational_rule(
         epistemic_status_after, content_after
     )

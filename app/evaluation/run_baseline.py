@@ -71,6 +71,8 @@ def evaluate_one(agent, client, task, run: int, judge_model: str) -> dict:
         "retrieved_refs": got.retrieved_refs,
         "context_tokens": got.context_tokens,
         "snapshot_ref": got.snapshot_ref,
+        "lesson_refs": got.lesson_refs,
+        "lesson_categories": got.lesson_categories,
         **retrieval_metrics(task, got),
         **score_answer(client, task, got.answer, judge_model),
     }
@@ -98,15 +100,20 @@ def print_headline(summary: dict, out_dir) -> None:
           f"Over-refusal: {_fmt_pct(summary['over_refusal_rate_pct'])}  |  "
           f"Avg input tokens: {summary['avg_input_tokens']:,}  |  "
           + (f"Primary source found: {summary['primary_source_hit_pct']}%  |  "
-             if summary.get("primary_source_hit_pct") is not None else "") +
+             if summary.get("primary_source_hit_pct") is not None else "")
+          + (f"Repeated errors: {summary['repeated_error_rate_pct']}%  |  "
+             if summary.get("repeated_error_rate_pct") is not None else "") +
           f"Total cost: ${summary['total_agent_cost_usd'] + summary['total_judge_cost_usd']:.4f}")
     print(f"Report written to {out_dir}")
 
 
 def main(argv=None, client=None, embedder=None) -> dict:
     parser = argparse.ArgumentParser(description="Run the golden task set through an agent.")
-    parser.add_argument("--agent", choices=["naive", "rag"], default="naive",
-                        help="naive = whole handbook in the prompt; rag = Stage 2 retrieval")
+    parser.add_argument("--agent", choices=["naive", "rag", "learning"], default="naive",
+                        help="naive = whole handbook; rag = Stage 2 retrieval; learning = rag + lessons (Stage 3)")
+    parser.add_argument("--lesson-threshold", type=float, default=None,
+                        help="Minimum similarity for a lesson to be used (learning only, default 0.30)")
+    parser.add_argument("--max-lessons", type=int, default=None, help="Lessons per question (learning only, default 3)")
     parser.add_argument("--budget", type=int, default=1500, help="Context token budget (rag only)")
     parser.add_argument("--top-k", type=int, default=8, help="Sections retrieved before packing (rag only)")
     parser.add_argument("--set", dest="task_set", default="golden",
@@ -133,17 +140,20 @@ def main(argv=None, client=None, embedder=None) -> dict:
     if args.limit:
         tasks = tasks[: args.limit]
 
-    if args.agent == "rag":
+    if args.agent in ("rag", "learning"):
         from app.db import SessionLocal
         from app.evaluation.rag_agent import RagAgent
         if embedder is None:
             from app.retrieval.embeddings import OpenAIEmbedder
             embedder = OpenAIEmbedder(client)
         _require_ingested_handbook(SessionLocal)
-        agent = RagAgent(client, embedder, SessionLocal, model=model, budget=args.budget, top_k=args.top_k)
+        agent = RagAgent(client, embedder, SessionLocal, model=model, budget=args.budget, top_k=args.top_k,
+                         use_lessons=args.agent == "learning", lesson_threshold=args.lesson_threshold,
+                         max_lessons=args.max_lessons)
     else:
         agent = NaiveAgent(client, docs, model=model)
-    label = args.label or ("naive-baseline" if args.agent == "naive" else f"rag-b{args.budget}-k{args.top_k}")
+    label = args.label or {"naive": "naive-baseline", "rag": f"rag-b{args.budget}-k{args.top_k}",
+                           "learning": f"learning-b{args.budget}-k{args.top_k}"}[args.agent]
     if set_name != "golden":
         label = f"{label}_{set_name}"
     started = datetime.now(timezone.utc)
@@ -160,12 +170,18 @@ def main(argv=None, client=None, embedder=None) -> dict:
                 print(f"  {i}/{len(futures)} done")
 
     results.sort(key=lambda r: (r["task_id"], r["run"]))
+    if args.agent != "naive":
+        from app.db import SessionLocal
+        from app.learning.patterns import annotate
+        with SessionLocal() as session:
+            annotate(results, set_name, session)
     summary = summarise(results)
     meta = {
         "label": label,
         "agent": args.agent,
-        "budget": args.budget if args.agent == "rag" else None,
-        "top_k": args.top_k if args.agent == "rag" else None,
+        "budget": args.budget if args.agent != "naive" else None,
+        "top_k": args.top_k if args.agent != "naive" else None,
+        "lesson_threshold": args.lesson_threshold if args.agent == "learning" else None,
         "started_at": started.isoformat(timespec="seconds"),
         "agent_model": model,
         "judge_model": args.judge_model,

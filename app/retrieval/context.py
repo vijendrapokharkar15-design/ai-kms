@@ -49,8 +49,9 @@ def format_hit(hit: SearchHit) -> str:
 
 def build_context(session: Session, task: str, embedder: Embedder, *, budget: int = DEFAULT_BUDGET,
                   top_k: int = 8, project_id: str | None = None, save_snapshot: bool = True,
-                  actor: str = "context-builder") -> ContextPackage:
-    ranked = hybrid_search(session, task, embedder, k=top_k, project_id=project_id)
+                  actor: str = "context-builder", query_vec: list[float] | None = None,
+                  lesson_refs: list[str] | None = None) -> ContextPackage:
+    ranked = hybrid_search(session, task, embedder, k=top_k, project_id=project_id, query_vec=query_vec)
 
     chosen: list[SearchHit] = []
     blocks: list[str] = []
@@ -81,7 +82,8 @@ def build_context(session: Session, task: str, embedder: Embedder, *, budget: in
             source="context-builder",
             epistemic_status=EpistemicStatus.TEMPORARY_CONTEXT,
             confidence_score=1.0,
-            content={"task": task, "record_ids_used": package.record_ids, "token_count": used},
+            content={"task": task, "record_ids_used": package.record_ids, "token_count": used,
+                     "lesson_refs_used": lesson_refs or []},
             project_id=project_id,
             actor=actor,
         ))

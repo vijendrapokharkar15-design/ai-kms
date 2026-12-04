@@ -1,7 +1,7 @@
 # ADR 0005: Error memory with human-validated root causes, measured on a holdout set
 
 Date: 2026-12-04
-Status: Accepted (3a: capture and review; 3b: lessons and pre-flight to follow)
+Status: Accepted
 
 ## Context
 After Stage 2, retrieval finds the right section 100% of the time, but the agent repeats the same
@@ -22,3 +22,16 @@ Learning from golden-set failures and re-testing on the same questions would onl
 ## Consequences
 - Improvement is judged on the holdout set; golden-set gains are reported but treated as "seen".
 - The human review step is required before any lesson can be written from an error (3b).
+
+## 3b: lessons and the pre-flight check
+- A lesson is drafted from each validated error whose class is `reusable_lesson`. Its text is the
+  human-validated preventive action, verbatim. Knowledge gaps and other classes get no lesson.
+- Lessons (record type `lesson`, epistemic status `assumption`) need `approved_by` to become active
+  and to be edited while active. This rule lives in the governance gate.
+- Pre-flight: before answering, active lessons are retrieved by hybrid search; only lessons with
+  vector similarity >= 0.30 are used, at most 3. Lesson refs are stored in the context snapshot.
+  Usage counters are updated directly (telemetry, not knowledge).
+- If a mistake recurs while its lesson is active, the lesson moves to `under_review`.
+- Metrics: repeated error rate (failures on tasks whose mistake pattern is in error memory),
+  lesson hit rate, and lessons injected on unrelated questions. `app.evaluation.compare`
+  recomputes these for both runs with today's error memory and lists improved and regressed tasks.

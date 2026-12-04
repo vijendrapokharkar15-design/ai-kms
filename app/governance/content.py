@@ -67,6 +67,10 @@ class LessonContent(_Content):
     lesson: str = Field(min_length=1)
     lesson_class: LessonClass
     evidence_count: int = Field(default=1, ge=1)
+    applies_when: str | None = None          # short description of the situations it is for
+    error_category: str | None = None
+    source_errors: list[str] = Field(default_factory=list)   # ERR refs it was derived from
+    example_questions: list[str] = Field(default_factory=list)
 
 
 class ContextSnapshotContent(_Content):
@@ -74,6 +78,7 @@ class ContextSnapshotContent(_Content):
     record_ids_used: list[str] = Field(default_factory=list)
     token_count: int = Field(ge=0)
     outcome: str | None = None
+    lesson_refs_used: list[str] = Field(default_factory=list)
 
 
 CONTENT_SCHEMAS: dict[RecordType, type[_Content]] = {

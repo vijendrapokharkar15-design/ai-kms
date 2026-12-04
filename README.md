@@ -109,14 +109,20 @@ python -m app.learning.review list                                       # check
 python -m app.learning.review edit ERR-000123 --by vijendra --root-cause "..."
 python -m app.learning.review validate ERR-000123 --by vijendra
 python -m app.learning.review reject ERR-000124 --by vijendra --note "..."
+python -m app.learning.lessons draft                                      # lessons from validated errors
+python -m app.learning.lessons list
+python -m app.learning.lessons approve LES-000123 --by vijendra
+python -m app.evaluation.run_baseline --agent learning --set holdout      # the real test
+python -m app.evaluation.run_baseline --agent learning                    # golden set: check for regressions
+python -m app.evaluation.compare eval/results/<before> eval/results/<after>
 ```
-API: `POST /errors` (report a wrong answer), `GET /errors`.
+API: `POST /errors`, `GET /errors`, `POST /preflight`, `GET /lessons`.
 
 ## Roadmap
 - [x] Step A: environment setup
 - [x] Stage 1: control records and governance write path
 - [x] Step 0: baseline golden set (run it, see below)
 - [x] Stage 2: ingestion, conflict review, hybrid retrieval, context builder
-- [ ] Stage 3: error memory (3a done: holdout set, capture, review; 3b: lessons and pre-flight)
+- [x] Stage 3: error memory, lessons, pre-flight check (holdout set for fair measurement)
 - [ ] Stage 4: learning and review console
 - [ ] Stage 5: evaluation dashboard

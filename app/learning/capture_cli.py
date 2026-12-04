@@ -52,6 +52,8 @@ def main(argv=None, classifier=None, embedder=None) -> dict:
     print(f"Merged into existing errors (recurrences): {len(result.merged)}")
     for occurrence, ref in result.merged:
         print(f"  {occurrence} -> {ref}")
+    if result.lessons_flagged:
+        print(f"Lessons sent for review because their mistake recurred: {result.lessons_flagged}")
     if result.skipped:
         print(f"Already captured, skipped: {len(result.skipped)}")
     print("Review them with:  python -m app.learning.review list")

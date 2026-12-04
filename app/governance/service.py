@@ -235,8 +235,9 @@ def update_record(session: Session, record_id: uuid.UUID, data: RecordUpdate) ->
         new_epistemic = changes.get("epistemic_status", record.epistemic_status)
         new_content = changes.get("content", record.content)
         if lifecycle.update_needs_approval(record.lifecycle_status, record.epistemic_status, record.content,
-                                           str(new_epistemic), new_content) and not data.approved_by:
-            raise ApprovalRequired("Changing an active operational rule needs approved_by")
+                                           str(new_epistemic), new_content, record.record_type) \
+                and not data.approved_by:
+            raise ApprovalRequired("Changing an active operational rule or lesson needs approved_by")
 
         diff = {}
         for field, new_value in changes.items():
@@ -267,8 +268,8 @@ def transition_record(session: Session, record_id: uuid.UUID, data: TransitionRe
             raise InvalidTransition("Use the supersede action to replace a record")
         if not lifecycle.is_allowed(current, target):
             raise InvalidTransition(f"Cannot move from {current.value} to {target.value}")
-        if lifecycle.transition_needs_approval(current, target, record.epistemic_status, record.content) \
-                and not data.approved_by:
+        if lifecycle.transition_needs_approval(current, target, record.epistemic_status, record.content,
+                                               record.record_type) and not data.approved_by:
             raise ApprovalRequired(f"Moving from {current.value} to {target.value} needs approved_by")
 
         record.lifecycle_status = target.value
