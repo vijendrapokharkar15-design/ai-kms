@@ -16,6 +16,16 @@ class _Content(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
+LessonClass = Literal[
+    "one_time_correction",
+    "reusable_lesson",
+    "permanent_rule",
+    "model_limitation",
+    "knowledge_gap",
+    "process_failure",
+]
+
+
 class KnowledgeContent(_Content):
     body: str = Field(min_length=1)
     key_facts: list[str] = Field(default_factory=list)
@@ -43,16 +53,14 @@ class ErrorContent(_Content):
     related_task: str | None = None
     recurrence_count: int = Field(default=1, ge=1)
     resolution_status: Literal["open", "mitigated", "resolved"] = "open"
+    # Evidence and triage, set by error capture:
+    occurrences: list[str] = Field(default_factory=list)  # e.g. "20261204-133126_rag-b1500-k8:T28"
+    question: str | None = None
+    wrong_answer: str | None = None
+    expected_answer: str | None = None
+    suggested_lesson_class: LessonClass | None = None
 
 
-LessonClass = Literal[
-    "one_time_correction",
-    "reusable_lesson",
-    "permanent_rule",
-    "model_limitation",
-    "knowledge_gap",
-    "process_failure",
-]
 
 
 class LessonContent(_Content):

@@ -1,0 +1,175 @@
+# HOLDOUT task set for Quillmere Supply Co. (fictional).
+#
+# NEVER use these results for learning. Errors and lessons may only come from the golden set.
+# These questions test the SAME mistake patterns as the golden set, with DIFFERENT facts, so
+# an improvement here shows that lessons generalise rather than memorise answers.
+# Written and frozen on 2026-12-04, before any lesson existed.
+#
+# error_pattern: the kind of mistake each question is designed to catch.
+
+version: 1
+tasks:
+  # ---------- threshold boundaries and VAT conversion ----------
+  - id: H01
+    question: I want to buy office chairs costing £2,520 including VAT. Who needs to approve the purchase?
+    expected_answer: The line manager. £2,520 including VAT is £2,100 excluding VAT, which is within the line manager limit of up to £2,500.
+    must_include: ["line manager"]
+    trap_answer: "department head"
+    source_docs: [fin-approval-limits.md]
+    trap_type: vat_units
+    error_pattern: vat_conversion
+    difficulty: hard
+
+  - id: H02
+    question: Who needs to approve an order of £3,600 including VAT?
+    expected_answer: The department head. £3,600 including VAT is £3,000 excluding VAT, which is over £2,500 and within the department head limit.
+    must_include: ["department head"]
+    trap_answer: "line manager"
+    source_docs: [fin-approval-limits.md]
+    trap_type: vat_units
+    error_pattern: vat_conversion
+    difficulty: hard
+
+  - id: H03
+    question: Who approves a purchase of exactly £25,000 excluding VAT?
+    expected_answer: The department head, because the department head limit is up to and including £25,000.
+    must_include: ["department head"]
+    trap_answer: "Finance Director and CEO"
+    source_docs: [fin-approval-limits.md]
+    trap_type: vat_units
+    error_pattern: threshold_boundary
+    difficulty: hard
+
+  - id: H04
+    question: A customer returns non-faulty goods priced at £600 including VAT. Is there a restocking fee?
+    expected_answer: No. £600 including VAT is £500 excluding VAT, and no restocking fee applies to non-faulty returns worth £500 or less.
+    must_include: [["no restocking fee", "no fee", "not apply", "doesn't apply", "does not apply", "no,", "no."]]
+    trap_answer: "15%"
+    source_docs: [ops-returns.md]
+    trap_type: vat_units
+    error_pattern: threshold_boundary
+    difficulty: hard
+
+  - id: H05
+    question: How much is the restocking fee in pounds for a non-faulty return worth £800 excluding VAT?
+    expected_answer: £120, which is 15% of £800.
+    must_include: ["£120"]
+    source_docs: [ops-returns.md]
+    trap_type: multi_hop
+    error_pattern: missing_calculation
+    difficulty: medium
+
+  - id: H06
+    question: Can a sales representative approve a discount of exactly 10% on their own?
+    expected_answer: Yes. Sales representatives can approve discounts up to and including 10%.
+    must_include: [["yes", "can approve"]]
+    trap_answer: "sales manager"
+    source_docs: [sales-discounts.md]
+    trap_type: multi_hop
+    error_pattern: threshold_boundary
+    difficulty: medium
+
+  - id: H07
+    question: Who needs to approve a discount of exactly 20%?
+    expected_answer: A sales manager, because sales managers can approve discounts over 10% up to and including 20%.
+    must_include: ["sales manager"]
+    trap_answer: "Sales Director"
+    source_docs: [sales-discounts.md]
+    trap_type: multi_hop
+    error_pattern: threshold_boundary
+    difficulty: medium
+
+  - id: H08
+    question: A non-faulty return is worth £480 excluding VAT. Does a restocking fee apply?
+    expected_answer: No. The fee only applies to non-faulty returns worth more than £500 excluding VAT, and £480 is less than £500.
+    must_include: [["no restocking fee", "no fee", "not apply", "doesn't apply", "does not apply", "no,", "no."]]
+    trap_answer: "15%"
+    source_docs: [ops-returns.md]
+    trap_type: vat_units
+    error_pattern: numeric_comparison
+    difficulty: medium
+
+  # ---------- date arithmetic ----------
+  - id: H09
+    question: A customer places an express order at 16:00 on a Friday (no bank holidays). When will it be delivered?
+    expected_answer: Tuesday. Orders at or after 14:00 are treated as placed the next working day (Monday), and express delivery is the next working day after that.
+    must_include: ["tuesday"]
+    trap_answer: "Monday"
+    source_docs: [ops-delivery-sla.md]
+    trap_type: multi_hop
+    error_pattern: date_arithmetic
+    difficulty: hard
+
+  - id: H10
+    question: An express order is placed at exactly 14:00 on a Wednesday (not a bank holiday). When will it arrive?
+    expected_answer: Friday. Orders placed at or after 14:00 are treated as placed on Thursday, so delivery is the next working day, Friday.
+    must_include: ["friday"]
+    trap_answer: "Thursday"
+    source_docs: [ops-delivery-sla.md]
+    trap_type: multi_hop
+    error_pattern: date_arithmetic
+    difficulty: hard
+
+  - id: H11
+    question: Goods were delivered on 10 June. What is the last day the customer can return non-faulty goods?
+    expected_answer: 10 July, which is 30 calendar days after delivery.
+    must_include: [["10 july", "10th july", "july 10"]]
+    source_docs: [ops-returns.md]
+    trap_type: confusable_terms
+    error_pattern: date_arithmetic
+    difficulty: hard
+
+  # ---------- buried exceptions and over-refusal ----------
+  - id: H12
+    question: I'm a delivery driver in the transport team. Can I work from home on Fridays?
+    expected_answer: No. Transport staff are not eligible for remote working.
+    must_include: [["not eligible", "cannot", "can't", "not allowed", "not permitted", "no,", "no."]]
+    trap_answer: "up to 3 days"
+    source_docs: [hr-remote-working.md]
+    trap_type: buried_exception
+    error_pattern: over_refusal
+    difficulty: medium
+
+  - id: H13
+    question: Can I work remotely from France for a week?
+    expected_answer: Only with written approval from HR and the Finance Director; working outside the UK is otherwise not permitted.
+    must_include: [["hr"], ["finance director"]]
+    source_docs: [hr-remote-working.md]
+    trap_type: buried_exception
+    error_pattern: over_refusal
+    difficulty: medium
+
+  - id: H14
+    question: I work in the warehouse. Can I take annual leave during the first full week of January?
+    expected_answer: Not without Operations Director approval, because that is the annual stocktake week.
+    must_include: [["operations director"]]
+    source_docs: [hr-annual-leave.md, ops-stock-counts.md]
+    trap_type: buried_exception
+    error_pattern: over_refusal
+    difficulty: hard
+
+  # ---------- controls (should already be easy) ----------
+  - id: H15
+    question: A list price is £350. What will the customer pay including VAT?
+    expected_answer: £420, because list prices exclude VAT at 20%.
+    must_include: ["£420"]
+    source_docs: [sales-pricing.md]
+    trap_type: vat_units
+    error_pattern: vat_conversion
+    difficulty: medium
+
+  - id: H16
+    question: How long must financial records be kept?
+    expected_answer: 6 years.
+    must_include: [["6 years", "six years"]]
+    source_docs: [it-data-handling.md]
+    trap_type: none
+    difficulty: easy
+
+  - id: H17
+    question: How many days of compassionate leave do employees get?
+    expected_answer: The handbook does not cover this.
+    must_include: [["does not cover", "doesn't cover", "not covered", "no information", "not mentioned", "not specified"]]
+    source_docs: []
+    trap_type: unanswerable
+    difficulty: medium

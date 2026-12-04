@@ -42,3 +42,30 @@ def fake_conflict_checker(older, newer) -> tuple[bool, str]:
     if same_topic and new_nums and new_nums != old_nums:
         return True, f"numbers changed: {sorted(old_nums)} -> {sorted(new_nums)}"
     return False, "no changed values"
+
+
+# ---------- error classification ----------
+
+from app.learning.capture import Classification  # noqa: E402
+
+_PATTERNS = {
+    "over_refusal": "Says the handbook does not cover a topic that it does cover.",
+    "threshold_boundary": "Treats an inclusive limit as exclusive when the value equals the limit.",
+    "date_arithmetic": "Forgets that late orders are treated as placed on the next working day.",
+    "other": "Unclassified mistake.",
+}
+
+
+def fake_classifier(mistake) -> Classification:
+    """Deterministic stand-in for the LLM classifier. Same pattern -> identical description."""
+    if "not cover" in mistake.wrong_answer.lower():
+        cat = "over_refusal"
+    elif "vat" in mistake.question.lower() or "approve" in mistake.question.lower():
+        cat = "threshold_boundary"
+    elif "express" in mistake.question.lower():
+        cat = "date_arithmetic"
+    else:
+        cat = "other"
+    return Classification(category=cat, description=_PATTERNS[cat], root_cause=f"root cause for {cat}",
+                          corrective_action="the right answer", preventive_action=f"prevent {cat}",
+                          suggested_lesson_class="reusable_lesson")

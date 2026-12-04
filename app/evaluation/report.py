@@ -99,7 +99,8 @@ def to_markdown(meta: dict, summary: dict, results: list[dict], spot_check: int 
         f"- Judge: `{meta['judge_model']}`, grading rules {meta.get('judge_version', 'v1')}"
         + (f" (re-scored from `{meta['rescored_from']}`)" if meta.get("rescored_from") else ""),
         f"- Tasks: {meta['tasks']} x {meta['runs']} runs = {s['answers']} answers",
-        f"- Golden set v{meta['golden_set_version']} fingerprint: `{meta['golden_set_sha256'][:16]}`",
+        f"- Task set: **{meta.get('golden_set_name', 'golden')}** v{meta['golden_set_version']}, "
+        f"fingerprint `{meta['golden_set_sha256'][:16]}`",
         f"- Corpus: {meta['corpus_docs']} documents, fingerprint `{meta['corpus_sha256'][:16]}`",
         "",
         "## Headline numbers",

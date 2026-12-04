@@ -15,7 +15,7 @@ from pathlib import Path
 
 from app.config import get_settings
 from app.evaluation import scoring
-from app.evaluation.dataset import load_golden_set
+from app.evaluation.dataset import load_golden_set, resolve_task_set
 from app.evaluation.report import summarise, to_markdown
 from app.evaluation.run_baseline import print_headline, score_answer
 
@@ -31,7 +31,8 @@ def main(argv=None, client=None) -> dict:
     data = json.loads((source / "results.json").read_text(encoding="utf-8"))
     meta, old_results = data["meta"], data["results"]
 
-    tasks, golden_sha, _ = load_golden_set()
+    _, set_path = resolve_task_set(meta.get("golden_set_name", "golden"))
+    tasks, golden_sha, _ = load_golden_set(set_path)
     if golden_sha != meta["golden_set_sha256"]:
         sys.exit("The golden set has changed since this run, so re-scoring would not be a fair comparison.")
     by_id = {t.id: t for t in tasks}

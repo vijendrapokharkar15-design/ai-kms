@@ -11,7 +11,7 @@ from datetime import date
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from app.governance.enums import AccessLevel, LifecycleStatus
+from app.governance.enums import AccessLevel, LifecycleStatus, RecordType
 from app.governance.models import Record
 from app.retrieval.embeddings import Embedder
 from app.retrieval.models import RecordEmbedding
@@ -42,8 +42,10 @@ def _keyword_query(query: str) -> str:
     return " | ".join(words)
 
 
-def _filters(project_id: str | None, access_levels: list[str]):
-    conds = [Record.lifecycle_status == LifecycleStatus.ACTIVE.value,
+def _filters(project_id: str | None, access_levels: list[str], record_types: list[str],
+             statuses: list[str] | None = None):
+    conds = [Record.lifecycle_status.in_(statuses or [LifecycleStatus.ACTIVE.value]),
+             Record.record_type.in_(record_types),
              Record.access_level.in_(access_levels),
              (Record.expiry_date.is_(None)) | (Record.expiry_date >= date.today())]
     if project_id:
@@ -52,12 +54,13 @@ def _filters(project_id: str | None, access_levels: list[str]):
 
 
 def vector_search(session: Session, query_vec: list[float], k: int, project_id: str | None,
-                  access_levels: list[str]) -> list[tuple[Record, float]]:
+                  access_levels: list[str], record_types: list[str],
+                  statuses: list[str] | None = None) -> list[tuple[Record, float]]:
     distance = RecordEmbedding.embedding.cosine_distance(query_vec)
     rows = session.execute(
         select(Record, distance.label("distance"))
         .join(RecordEmbedding, RecordEmbedding.record_id == Record.record_id)
-        .where(*_filters(project_id, access_levels))
+        .where(*_filters(project_id, access_levels, record_types, statuses))
         .order_by(distance)
         .limit(k)
     ).all()
@@ -65,7 +68,8 @@ def vector_search(session: Session, query_vec: list[float], k: int, project_id: 
 
 
 def keyword_search(session: Session, query: str, k: int, project_id: str | None,
-                   access_levels: list[str]) -> list[Record]:
+                   access_levels: list[str], record_types: list[str],
+                   statuses: list[str] | None = None) -> list[Record]:
     tsq = _keyword_query(query)
     if not tsq:
         return []
@@ -80,17 +84,21 @@ def keyword_search(session: Session, query: str, k: int, project_id: str | None,
         return []
     ids = [row.record_id for row in ranked]
     allowed = {r.record_id: r for r in session.execute(
-        select(Record).where(Record.record_id.in_(ids), *_filters(project_id, access_levels))).scalars()}
+        select(Record).where(Record.record_id.in_(ids),
+                             *_filters(project_id, access_levels, record_types, statuses))).scalars()}
     return [allowed[i] for i in ids if i in allowed][:k]
 
 
 def hybrid_search(session: Session, query: str, embedder: Embedder, k: int = 8, candidates: int = 20,
-                  project_id: str | None = None,
-                  access_levels: list[str] | None = None) -> list[SearchHit]:
+                  project_id: str | None = None, access_levels: list[str] | None = None,
+                  record_types: list[str] | None = None, statuses: list[str] | None = None,
+                  query_vec: list[float] | None = None) -> list[SearchHit]:
+    """Defaults: active KNOWLEDGE records only. Errors and lessons are searched separately."""
     access_levels = access_levels or [AccessLevel.PUBLIC.value, AccessLevel.INTERNAL.value]
-    query_vec = embedder.embed([query])[0]
-    vec = vector_search(session, query_vec, candidates, project_id, access_levels)
-    kw = keyword_search(session, query, candidates, project_id, access_levels)
+    record_types = record_types or [RecordType.KNOWLEDGE.value]
+    query_vec = query_vec or embedder.embed([query])[0]
+    vec = vector_search(session, query_vec, candidates, project_id, access_levels, record_types, statuses)
+    kw = keyword_search(session, query, candidates, project_id, access_levels, record_types, statuses)
 
     hits: dict = {}
 

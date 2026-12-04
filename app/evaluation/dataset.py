@@ -13,6 +13,8 @@ import yaml
 EVAL_DIR = Path(__file__).resolve().parents[2] / "eval"
 CORPUS_DIR = EVAL_DIR / "corpus"
 GOLDEN_SET_PATH = EVAL_DIR / "golden_set.yaml"
+HOLDOUT_SET_PATH = EVAL_DIR / "holdout_set.yaml"  # never used for learning
+TASK_SETS = {"golden": GOLDEN_SET_PATH, "holdout": HOLDOUT_SET_PATH}
 RESULTS_DIR = EVAL_DIR / "results"
 
 TRAP_TYPES = (
@@ -37,6 +39,7 @@ class Task:
     trap_type: str = "none"
     difficulty: str = "medium"
     trap_answer: str | None = None
+    error_pattern: str | None = None  # holdout only: the mistake pattern the task is designed to catch
 
 
 def _sha256(data: bytes) -> str:
@@ -56,8 +59,16 @@ def corpus_fingerprint(docs: list[Document]) -> str:
     return _sha256(joined.encode("utf-8"))
 
 
+def resolve_task_set(name_or_path: str) -> tuple[str, Path]:
+    """'golden' / 'holdout' or a path to a YAML file -> (set name, path)."""
+    if name_or_path in TASK_SETS:
+        return name_or_path, TASK_SETS[name_or_path]
+    path = Path(name_or_path)
+    return path.stem, path
+
+
 def load_golden_set(path: Path = GOLDEN_SET_PATH) -> tuple[list[Task], str, int]:
-    """Returns (tasks, fingerprint, version)."""
+    """Loads any task set file (golden or holdout). Returns (tasks, fingerprint, version)."""
     raw = path.read_bytes().replace(b"\r\n", b"\n")
     data = yaml.safe_load(raw)
     tasks = [Task(**t) for t in data["tasks"]]

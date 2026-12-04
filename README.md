@@ -101,11 +101,22 @@ python -m app.evaluation.run_baseline --agent rag     # evaluate the retrieval a
 ```
 API: `GET /search?q=...`, `POST /context`, `POST /ingest`, `GET /review`, `POST /review/{id}/approve|reject`.
 
+## Stage 3: error memory
+```powershell
+python -m app.evaluation.run_baseline --agent rag --set holdout          # Stage 2 baseline on the unseen holdout set
+python -m app.learning.capture_cli eval/results/<golden rag run folder>  # failures -> error records (holdout refused)
+python -m app.learning.review list                                       # check each proposed root cause
+python -m app.learning.review edit ERR-000123 --by vijendra --root-cause "..."
+python -m app.learning.review validate ERR-000123 --by vijendra
+python -m app.learning.review reject ERR-000124 --by vijendra --note "..."
+```
+API: `POST /errors` (report a wrong answer), `GET /errors`.
+
 ## Roadmap
 - [x] Step A: environment setup
 - [x] Stage 1: control records and governance write path
 - [x] Step 0: baseline golden set (run it, see below)
 - [x] Stage 2: ingestion, conflict review, hybrid retrieval, context builder
-- [ ] Stage 3: episodes and error memory
+- [ ] Stage 3: error memory (3a done: holdout set, capture, review; 3b: lessons and pre-flight)
 - [ ] Stage 4: learning and review console
 - [ ] Stage 5: evaluation dashboard

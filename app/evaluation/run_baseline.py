@@ -14,7 +14,9 @@ from datetime import datetime, timezone
 from app.config import get_settings
 from app.evaluation import scoring
 from app.evaluation.dataset import (
+    EVAL_DIR,
     RESULTS_DIR,
+    resolve_task_set,
     corpus_fingerprint,
     load_corpus,
     load_golden_set,
@@ -107,6 +109,8 @@ def main(argv=None, client=None, embedder=None) -> dict:
                         help="naive = whole handbook in the prompt; rag = Stage 2 retrieval")
     parser.add_argument("--budget", type=int, default=1500, help="Context token budget (rag only)")
     parser.add_argument("--top-k", type=int, default=8, help="Sections retrieved before packing (rag only)")
+    parser.add_argument("--set", dest="task_set", default="golden",
+                        help="Task set: golden (default), holdout, or a path to a YAML file")
     parser.add_argument("--runs", type=int, default=3, help="Runs per task (default 3)")
     parser.add_argument("--limit", type=int, default=None, help="Only the first N tasks (for testing)")
     parser.add_argument("--model", default=None, help="Agent model (default from .env)")
@@ -124,7 +128,8 @@ def main(argv=None, client=None, embedder=None) -> dict:
 
     model = args.model or settings.openai_chat_model
     docs = load_corpus()
-    tasks, golden_sha, golden_version = load_golden_set()
+    set_name, set_path = resolve_task_set(args.task_set)
+    tasks, golden_sha, golden_version = load_golden_set(set_path)
     if args.limit:
         tasks = tasks[: args.limit]
 
@@ -139,8 +144,11 @@ def main(argv=None, client=None, embedder=None) -> dict:
     else:
         agent = NaiveAgent(client, docs, model=model)
     label = args.label or ("naive-baseline" if args.agent == "naive" else f"rag-b{args.budget}-k{args.top_k}")
+    if set_name != "golden":
+        label = f"{label}_{set_name}"
     started = datetime.now(timezone.utc)
     jobs = [(task, run) for run in range(1, args.runs + 1) for task in tasks]
+    print(f"Task set: {set_name}")
     print(f"Running {len(tasks)} tasks x {args.runs} runs = {len(jobs)} answers with {model} ...")
 
     results = []
@@ -165,6 +173,9 @@ def main(argv=None, client=None, embedder=None) -> dict:
         "temperature": agent.temperature,
         "runs": args.runs,
         "tasks": len(tasks),
+        "golden_set_name": set_name,
+        "golden_set_path": set_path.relative_to(EVAL_DIR.parent).as_posix()
+        if set_path.is_absolute() and EVAL_DIR.parent in set_path.parents else str(set_path),
         "golden_set_version": golden_version,
         "golden_set_sha256": golden_sha,
         "corpus_docs": len(docs),
