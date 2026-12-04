@@ -118,6 +118,13 @@ python -m app.evaluation.compare eval/results/<before> eval/results/<after>
 ```
 API: `POST /errors`, `GET /errors`, `POST /preflight`, `GET /lessons`.
 
+## Arithmetic tools (fix for proven model limitations)
+```powershell
+python -m app.evaluation.run_baseline --agent tools --set holdout
+python -m app.evaluation.run_baseline --agent tools
+python -m app.learning.review edit ERR-000255 --by vijendra --resolution mitigated --note "..."
+```
+
 ## Roadmap
 - [x] Step A: environment setup
 - [x] Stage 1: control records and governance write path

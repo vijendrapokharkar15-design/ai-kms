@@ -20,6 +20,13 @@ def _percentile(values: list[float], p: float) -> float:
     return round(ordered[index], 2)
 
 
+ARITHMETIC_PATTERNS = {"threshold_boundary", "numeric_comparison", "vat_conversion", "missing_calculation"}
+
+
+def is_arithmetic(row: dict) -> bool:
+    return row.get("trap_type") == "vat_units" or row.get("task_pattern") in ARITHMETIC_PATTERNS
+
+
 def summarise(results: list[dict]) -> dict:
     """results: one dict per (task, run) with label, tokens, cost, latency, trap info."""
     n = len(results)
@@ -56,8 +63,19 @@ def summarise(results: list[dict]) -> dict:
     with_lessons = [r for r in results if r.get("lesson_refs") is not None]
     known_with_lessons = [r for r in with_lessons if r.get("known_pattern")]
 
+    with_tools = [r for r in results if r.get("tool_calls") is not None]
+    arithmetic = [r for r in with_tools if is_arithmetic(r)]
+
     return {
         "answers": n,
+        "tool_use_on_arithmetic_pct": _pct(sum(bool(r["tool_calls"]) for r in arithmetic), len(arithmetic))
+        if arithmetic else None,
+        "avg_tool_calls": round(statistics.mean(len(r["tool_calls"]) for r in with_tools), 2) if with_tools else None,
+        "tool_errors": sum(1 for r in with_tools for c in r["tool_calls"] if "error" in (c.get("output") or {}))
+        if with_tools else None,
+        "arithmetic_accuracy_pct": _pct(sum(r["label"] == "correct" for r in results if is_arithmetic(r)),
+                                        sum(1 for r in results if is_arithmetic(r)))
+        if any(is_arithmetic(r) for r in results) else None,
         "repeated_error_rate_pct": _pct(sum(r["label"] != "correct" for r in known), len(known)) if known else None,
         "known_pattern_answers": len(known),
         "avg_lessons_injected": round(statistics.mean(len(r["lesson_refs"]) for r in with_lessons), 2)
@@ -108,8 +126,9 @@ def to_markdown(meta: dict, summary: dict, results: list[dict], spot_check: int 
         f"- Agent: `{meta['agent_model']}` (temperature {meta['temperature']}), "
         + ("naive: whole handbook in every prompt" if meta.get("agent", "naive") == "naive"
            else f"{meta.get('agent')}: hybrid retrieval, context budget {meta.get('budget')} tokens, "
-             f"top {meta.get('top_k')} sections" + (", + lessons from error memory"
-                                                     if meta.get("agent") == "learning" else "")),
+             f"top {meta.get('top_k')} sections"
+             + (", + lessons from error memory" if meta.get("agent") in ("learning", "tools") else "")
+             + (f", + arithmetic tools {meta.get('tools_version') or 'v1'}" if meta.get("agent") == "tools" else "")),
         f"- Judge: `{meta['judge_model']}`, grading rules {meta.get('judge_version', 'v1')}"
         + (f" (re-scored from `{meta['rescored_from']}`)" if meta.get("rescored_from") else ""),
         f"- Tasks: {meta['tasks']} x {meta['runs']} runs = {s['answers']} answers",
@@ -149,6 +168,14 @@ def to_markdown(meta: dict, summary: dict, results: list[dict], spot_check: int 
             + (f"{s['lesson_hit_rate_pct']}%" if s['lesson_hit_rate_pct'] is not None else "n/a") + " |",
             f"| Answers given a lesson with no known pattern | {s['lessons_on_unrelated_questions']} |",
         ]
+    if s.get("tool_use_on_arithmetic_pct") is not None:
+        lines += [
+            f"| Tool use on arithmetic questions | {s['tool_use_on_arithmetic_pct']}% |",
+            f"| Tool calls per answer (avg) | {s['avg_tool_calls']} |",
+            f"| Tool calls that returned an error | {s['tool_errors']} |",
+        ]
+    if s.get("arithmetic_accuracy_pct") is not None:
+        lines.append(f"| Accuracy on arithmetic questions | {s['arithmetic_accuracy_pct']}% |")
     lines += [
         f"| Avg agent cost per task | ${s['avg_agent_cost_usd']:.6f} |",
         f"| Agent cost per correct answer | "

@@ -42,24 +42,35 @@ def list_errors(session: Session, status: str | None = "captured", project_id: s
     return sorted(rows, key=lambda r: (-r.content.get("recurrence_count", 1), r.ref))
 
 
+RESOLUTIONS = ("open", "mitigated", "resolved")
+
+
 def edit(session: Session, ref: str, by: str, root_cause: str | None = None, category: str | None = None,
-         lesson_class: str | None = None, preventive_action: str | None = None) -> Record:
+         lesson_class: str | None = None, preventive_action: str | None = None,
+         resolution: str | None = None, note: str | None = None) -> Record:
     rec = get_error(session, ref)
     if category and category not in ERROR_CATEGORIES:
         raise ReviewError(f"Unknown category {category}. Choose from: {', '.join(ERROR_CATEGORIES)}")
     if lesson_class and lesson_class not in LESSON_CLASSES:
         raise ReviewError(f"Unknown lesson class {lesson_class}. Choose from: {', '.join(LESSON_CLASSES)}")
+    if resolution and resolution not in RESOLUTIONS:
+        raise ReviewError(f"Unknown resolution {resolution}. Choose from: {', '.join(RESOLUTIONS)}")
     content = dict(rec.content)
     changes = []
     for key, value in (("root_cause", root_cause), ("error_category", category),
-                       ("suggested_lesson_class", lesson_class), ("preventive_action", preventive_action)):
+                       ("suggested_lesson_class", lesson_class), ("preventive_action", preventive_action),
+                       ("resolution_status", resolution)):
         if value:
             content[key] = value
             changes.append(key)
+    if resolution and note:
+        # keep the evidence for the resolution next to the error itself
+        previous = content.get("corrective_action") or ""
+        content["corrective_action"] = f"{previous}\n[{resolution}] {note}".strip()
     if not changes:
         raise ReviewError("Nothing to change")
     return service.update_record(session, rec.record_id, RecordUpdate(
-        actor=by, reason=f"Human review edited {', '.join(changes)}", content=content,
+        actor=by, reason=note or f"Human review edited {', '.join(changes)}", content=content,
         category=category or rec.category))
 
 
@@ -87,7 +98,7 @@ def seen_in(occurrences: list[str]) -> str:
 def _print(rec: Record, full: bool = False) -> None:
     c = rec.content
     print(f"\n{rec.ref} [{rec.lifecycle_status}] {c.get('error_category')}  x{c.get('recurrence_count', 1)}"
-          f"  suggested: {c.get('suggested_lesson_class')}")
+          f"  suggested: {c.get('suggested_lesson_class')}  resolution: {c.get('resolution_status', 'open')}")
     print(f"  What:       {c.get('description')}")
     print(f"  Root cause: {c.get('root_cause')}")
     print(f"  Prevent:    {c.get('preventive_action')}")
@@ -116,6 +127,8 @@ def main(argv=None) -> None:
     p.add_argument("--category")
     p.add_argument("--lesson-class")
     p.add_argument("--preventive-action")
+    p.add_argument("--resolution", help="open, mitigated or resolved")
+    p.add_argument("--note", help="Why (recorded in the audit log)")
     for name in ("validate", "reject"):
         p = sub.add_parser(name)
         p.add_argument("ref")
@@ -134,7 +147,7 @@ def main(argv=None) -> None:
                 _print(get_error(session, args.ref), full=True)
             elif args.command == "edit":
                 _print(edit(session, args.ref, args.by, args.root_cause, args.category,
-                            args.lesson_class, args.preventive_action))
+                            args.lesson_class, args.preventive_action, args.resolution, args.note))
             elif args.command == "validate":
                 rec = validate(session, args.ref, args.by, args.note)
                 print(f"Validated {rec.ref}.")

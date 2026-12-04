@@ -92,7 +92,7 @@ class FakeClient:
         self.answers = {t.question: t.expected_answer for t in tasks}
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
 
-    def _create(self, model, messages, temperature=0, response_format=None):
+    def _create(self, model, messages, temperature=0, response_format=None, **kwargs):
         if response_format:  # judge call
             content = json.dumps({"verdict": "correct", "reason": "matches"})
             usage = SimpleNamespace(prompt_tokens=300, completion_tokens=20)

@@ -71,6 +71,9 @@ METRICS = [
     ("Primary source found", "primary_source_hit_pct", "%"),
     ("Lessons per question", "avg_lessons_injected", ""),
     ("Lesson hit rate", "lesson_hit_rate_pct", "%"),
+    ("Accuracy on arithmetic questions", "arithmetic_accuracy_pct", "%"),
+    ("Tool use on arithmetic questions", "tool_use_on_arithmetic_pct", "%"),
+    ("Tool calls per answer", "avg_tool_calls", ""),
 ]
 
 

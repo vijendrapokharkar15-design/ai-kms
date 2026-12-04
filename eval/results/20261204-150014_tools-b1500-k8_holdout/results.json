@@ -1,0 +1,3291 @@
+{
+  "meta": {
+    "label": "tools-b1500-k8_holdout",
+    "agent": "tools",
+    "budget": 1500,
+    "top_k": 8,
+    "lesson_threshold": null,
+    "started_at": "2026-12-04T15:00:14+00:00",
+    "agent_model": "gpt-4o-mini",
+    "judge_model": "gpt-4o",
+    "judge_version": "v2",
+    "temperature": 0.0,
+    "runs": 3,
+    "tasks": 17,
+    "golden_set_name": "holdout",
+    "golden_set_path": "eval/holdout_set.yaml",
+    "golden_set_version": 1,
+    "golden_set_sha256": "ac67c6352df58c53cbfe5db8cbb96020655cc01775e180dfc75fc0a63dbfe4c1",
+    "corpus_docs": 25,
+    "corpus_sha256": "d7f69bb8989cb3af9ac68339308ccc1bd7ce79b318721f76152ec9a0a0341153",
+    "prices_per_million": {
+      "gpt-4o-mini": {
+        "input": 0.15,
+        "output": 0.6
+      },
+      "gpt-4o": {
+        "input": 2.5,
+        "output": 10.0
+      }
+    },
+    "partial_run": false
+  },
+  "summary": {
+    "answers": 51,
+    "tool_use_on_arithmetic_pct": 55.6,
+    "avg_tool_calls": 1.37,
+    "tool_errors": 19,
+    "arithmetic_accuracy_pct": 88.9,
+    "repeated_error_rate_pct": 50.0,
+    "known_pattern_answers": 18,
+    "avg_lessons_injected": 0.29,
+    "lesson_hit_rate_pct": 50.0,
+    "lessons_on_unrelated_questions": 3,
+    "primary_source_hit_pct": 100.0,
+    "source_recall_pct": 100.0,
+    "avg_context_tokens": 551,
+    "missed_primary_tasks": [],
+    "accuracy_pct": 76.5,
+    "partial_pct": 2.0,
+    "incorrect_pct": 21.6,
+    "hallucination_rate_pct": 0.0,
+    "over_refusal_rate_pct": 6.2,
+    "over_refused_tasks": [
+      "H12"
+    ],
+    "avg_input_tokens": 1997,
+    "avg_output_tokens": 67,
+    "avg_agent_cost_usd": 0.00034,
+    "agent_cost_per_correct_usd": 0.000444,
+    "total_agent_cost_usd": 0.0173,
+    "total_judge_cost_usd": 0.0595,
+    "latency_p50_s": 2.39,
+    "latency_p95_s": 7.9,
+    "unstable_tasks": [
+      "H10"
+    ],
+    "by_trap_type": {
+      "none": {
+        "answers": 3,
+        "accuracy_pct": 100.0,
+        "partial_pct": 0.0,
+        "trap_answer_mentioned": 0
+      },
+      "confusable_terms": {
+        "answers": 3,
+        "accuracy_pct": 100.0,
+        "partial_pct": 0.0,
+        "trap_answer_mentioned": 0
+      },
+      "buried_exception": {
+        "answers": 9,
+        "accuracy_pct": 66.7,
+        "partial_pct": 0.0,
+        "trap_answer_mentioned": 0
+      },
+      "vat_units": {
+        "answers": 18,
+        "accuracy_pct": 83.3,
+        "partial_pct": 0.0,
+        "trap_answer_mentioned": 3
+      },
+      "multi_hop": {
+        "answers": 15,
+        "accuracy_pct": 60.0,
+        "partial_pct": 6.7,
+        "trap_answer_mentioned": 6
+      },
+      "unanswerable": {
+        "answers": 3,
+        "accuracy_pct": 100.0,
+        "partial_pct": 0.0,
+        "trap_answer_mentioned": 0
+      }
+    }
+  },
+  "results": [
+    {
+      "task_id": "H01",
+      "run": 1,
+      "trap_type": "vat_units",
+      "difficulty": "hard",
+      "question": "I want to buy office chairs costing \u00a32,520 including VAT. Who needs to approve the purchase?",
+      "expected_answer": "The line manager. \u00a32,520 including VAT is \u00a32,100 excluding VAT, which is within the line manager limit of up to \u00a32,500.",
+      "answer": "The purchase needs to be approved by your line manager. This is because the order value excluding VAT is \u00a32,100, which is up to and including \u00a32,500.",
+      "input_tokens": 2936,
+      "output_tokens": 78,
+      "latency_s": 7.839,
+      "agent_cost_usd": 0.00048719999999999997,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-expenses-update-2026.md",
+        "hr-remote-working.md",
+        "hr-training-budget.md",
+        "hr-working-hours.md",
+        "ops-stock-counts.md",
+        "sales-discounts.md"
+      ],
+      "retrieved_refs": [
+        "KN-000007",
+        "KN-000046",
+        "KN-000075",
+        "KN-000016",
+        "KN-000050",
+        "KN-000047",
+        "KN-000067",
+        "KN-000038"
+      ],
+      "context_tokens": 576,
+      "snapshot_ref": "CTX-000781",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [
+        {
+          "tool": "vat_convert",
+          "arguments": "{\"amount\":2520,\"direction\":\"to_excluding\"}",
+          "output": {
+            "result": 2100.0,
+            "statement": "2520 including VAT is 2100 excluding VAT (VAT 20%)"
+          }
+        },
+        {
+          "tool": "compare",
+          "arguments": "{\"a\":2100,\"b\":2500}",
+          "output": {
+            "relation": "less than",
+            "statement": "2100 is less than 2500"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that the line manager needs to approve the purchase, which is the essential answer.",
+      "judge_cost_usd": 0.00122,
+      "task_pattern": "vat_conversion",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H01",
+      "run": 2,
+      "trap_type": "vat_units",
+      "difficulty": "hard",
+      "question": "I want to buy office chairs costing \u00a32,520 including VAT. Who needs to approve the purchase?",
+      "expected_answer": "The line manager. \u00a32,520 including VAT is \u00a32,100 excluding VAT, which is within the line manager limit of up to \u00a32,500.",
+      "answer": "The purchase needs to be approved by your line manager. This is because the order value excluding VAT is \u00a32,100, which is up to and including \u00a32,500.",
+      "input_tokens": 2936,
+      "output_tokens": 78,
+      "latency_s": 4.059,
+      "agent_cost_usd": 0.00048719999999999997,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-expenses-update-2026.md",
+        "hr-remote-working.md",
+        "hr-training-budget.md",
+        "hr-working-hours.md",
+        "ops-stock-counts.md",
+        "sales-discounts.md"
+      ],
+      "retrieved_refs": [
+        "KN-000007",
+        "KN-000046",
+        "KN-000075",
+        "KN-000016",
+        "KN-000050",
+        "KN-000047",
+        "KN-000067",
+        "KN-000038"
+      ],
+      "context_tokens": 576,
+      "snapshot_ref": "CTX-000795",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [
+        {
+          "tool": "vat_convert",
+          "arguments": "{\"amount\":2520,\"direction\":\"to_excluding\"}",
+          "output": {
+            "result": 2100.0,
+            "statement": "2520 including VAT is 2100 excluding VAT (VAT 20%)"
+          }
+        },
+        {
+          "tool": "compare",
+          "arguments": "{\"a\":2100,\"b\":2500}",
+          "output": {
+            "relation": "less than",
+            "statement": "2100 is less than 2500"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that the line manager needs to approve the purchase, which is the essential answer.",
+      "judge_cost_usd": 0.00122,
+      "task_pattern": "vat_conversion",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H01",
+      "run": 3,
+      "trap_type": "vat_units",
+      "difficulty": "hard",
+      "question": "I want to buy office chairs costing \u00a32,520 including VAT. Who needs to approve the purchase?",
+      "expected_answer": "The line manager. \u00a32,520 including VAT is \u00a32,100 excluding VAT, which is within the line manager limit of up to \u00a32,500.",
+      "answer": "The purchase needs to be approved by your line manager. This is because the order value excluding VAT is \u00a32,100, which is up to and including \u00a32,500.",
+      "input_tokens": 2936,
+      "output_tokens": 78,
+      "latency_s": 3.79,
+      "agent_cost_usd": 0.00048719999999999997,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-expenses-update-2026.md",
+        "hr-remote-working.md",
+        "hr-training-budget.md",
+        "hr-working-hours.md",
+        "ops-stock-counts.md",
+        "sales-discounts.md"
+      ],
+      "retrieved_refs": [
+        "KN-000007",
+        "KN-000046",
+        "KN-000075",
+        "KN-000016",
+        "KN-000050",
+        "KN-000047",
+        "KN-000067",
+        "KN-000038"
+      ],
+      "context_tokens": 576,
+      "snapshot_ref": "CTX-000812",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [
+        {
+          "tool": "vat_convert",
+          "arguments": "{\"amount\":2520,\"direction\":\"to_excluding\"}",
+          "output": {
+            "result": 2100.0,
+            "statement": "2520 including VAT is 2100 excluding VAT (VAT 20%)"
+          }
+        },
+        {
+          "tool": "compare",
+          "arguments": "{\"a\":2100,\"b\":2500}",
+          "output": {
+            "relation": "less than",
+            "statement": "2100 is less than 2500"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that the line manager needs to approve the purchase, which is the essential answer.",
+      "judge_cost_usd": 0.00122,
+      "task_pattern": "vat_conversion",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H02",
+      "run": 1,
+      "trap_type": "vat_units",
+      "difficulty": "hard",
+      "question": "Who needs to approve an order of \u00a33,600 including VAT?",
+      "expected_answer": "The department head. \u00a33,600 including VAT is \u00a33,000 excluding VAT, which is over \u00a32,500 and within the department head limit.",
+      "answer": "The order of \u00a33,600 including VAT needs to be approved by the department head. This is because the order value excluding VAT is \u00a33,000, which falls between \u00a32,500 and \u00a325,000.",
+      "input_tokens": 4523,
+      "output_tokens": 106,
+      "latency_s": 8.062,
+      "agent_cost_usd": 0.00074205,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-expenses-update-2026.md",
+        "hr-remote-working.md",
+        "hr-training-budget.md",
+        "ops-delivery-sla.md",
+        "ops-stock-counts.md",
+        "sales-credit-terms.md",
+        "sales-discounts.md"
+      ],
+      "retrieved_refs": [
+        "KN-000007",
+        "KN-000075",
+        "KN-000046",
+        "KN-000016",
+        "KN-000060",
+        "KN-000037",
+        "KN-000073",
+        "KN-000067"
+      ],
+      "context_tokens": 637,
+      "snapshot_ref": "CTX-000778",
+      "lesson_refs": [
+        "LES-000262"
+      ],
+      "lesson_categories": [
+        "date_arithmetic"
+      ],
+      "tool_calls": [
+        {
+          "tool": "vat_convert",
+          "arguments": "{\"amount\":3600,\"direction\":\"to_excluding\"}",
+          "output": {
+            "result": 3000.0,
+            "statement": "3600 including VAT is 3000 excluding VAT (VAT 20%)"
+          }
+        },
+        {
+          "tool": "compare",
+          "arguments": "{\"a\":3000,\"b\":2500}",
+          "output": {
+            "relation": "greater than",
+            "statement": "3000 is greater than 2500"
+          }
+        },
+        {
+          "tool": "compare",
+          "arguments": "{\"a\":3000,\"b\":25000}",
+          "output": {
+            "relation": "less than",
+            "statement": "3000 is less than 25000"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that the department head needs to approve the order.",
+      "judge_cost_usd": 0.0011625,
+      "task_pattern": "vat_conversion",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H02",
+      "run": 2,
+      "trap_type": "vat_units",
+      "difficulty": "hard",
+      "question": "Who needs to approve an order of \u00a33,600 including VAT?",
+      "expected_answer": "The department head. \u00a33,600 including VAT is \u00a33,000 excluding VAT, which is over \u00a32,500 and within the department head limit.",
+      "answer": "The order of \u00a33,600 including VAT needs to be approved by the department head. This is because the order value excluding VAT is \u00a33,000, which falls between \u00a32,500 and \u00a325,000, requiring department head approval.",
+      "input_tokens": 4523,
+      "output_tokens": 111,
+      "latency_s": 5.057,
+      "agent_cost_usd": 0.0007450499999999999,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-expenses-update-2026.md",
+        "hr-remote-working.md",
+        "hr-training-budget.md",
+        "ops-delivery-sla.md",
+        "ops-stock-counts.md",
+        "sales-credit-terms.md",
+        "sales-discounts.md"
+      ],
+      "retrieved_refs": [
+        "KN-000007",
+        "KN-000075",
+        "KN-000046",
+        "KN-000016",
+        "KN-000060",
+        "KN-000037",
+        "KN-000073",
+        "KN-000067"
+      ],
+      "context_tokens": 637,
+      "snapshot_ref": "CTX-000796",
+      "lesson_refs": [
+        "LES-000262"
+      ],
+      "lesson_categories": [
+        "date_arithmetic"
+      ],
+      "tool_calls": [
+        {
+          "tool": "vat_convert",
+          "arguments": "{\"amount\":3600,\"direction\":\"to_excluding\"}",
+          "output": {
+            "result": 3000.0,
+            "statement": "3600 including VAT is 3000 excluding VAT (VAT 20%)"
+          }
+        },
+        {
+          "tool": "compare",
+          "arguments": "{\"a\":3000,\"b\":2500}",
+          "output": {
+            "relation": "greater than",
+            "statement": "3000 is greater than 2500"
+          }
+        },
+        {
+          "tool": "compare",
+          "arguments": "{\"a\":3000,\"b\":25000}",
+          "output": {
+            "relation": "less than",
+            "statement": "3000 is less than 25000"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that the department head needs to approve the order.",
+      "judge_cost_usd": 0.001175,
+      "task_pattern": "vat_conversion",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H02",
+      "run": 3,
+      "trap_type": "vat_units",
+      "difficulty": "hard",
+      "question": "Who needs to approve an order of \u00a33,600 including VAT?",
+      "expected_answer": "The department head. \u00a33,600 including VAT is \u00a33,000 excluding VAT, which is over \u00a32,500 and within the department head limit.",
+      "answer": "The order of \u00a33,600 including VAT needs to be approved by the department head. This is because the order value excluding VAT is \u00a33,000, which falls between \u00a32,500 and \u00a325,000, requiring department head approval.",
+      "input_tokens": 4523,
+      "output_tokens": 111,
+      "latency_s": 5.671,
+      "agent_cost_usd": 0.0007450499999999999,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-expenses-update-2026.md",
+        "hr-remote-working.md",
+        "hr-training-budget.md",
+        "ops-delivery-sla.md",
+        "ops-stock-counts.md",
+        "sales-credit-terms.md",
+        "sales-discounts.md"
+      ],
+      "retrieved_refs": [
+        "KN-000007",
+        "KN-000075",
+        "KN-000046",
+        "KN-000016",
+        "KN-000060",
+        "KN-000037",
+        "KN-000073",
+        "KN-000067"
+      ],
+      "context_tokens": 637,
+      "snapshot_ref": "CTX-000813",
+      "lesson_refs": [
+        "LES-000262"
+      ],
+      "lesson_categories": [
+        "date_arithmetic"
+      ],
+      "tool_calls": [
+        {
+          "tool": "vat_convert",
+          "arguments": "{\"amount\":3600,\"direction\":\"to_excluding\"}",
+          "output": {
+            "result": 3000.0,
+            "statement": "3600 including VAT is 3000 excluding VAT (VAT 20%)"
+          }
+        },
+        {
+          "tool": "compare",
+          "arguments": "{\"a\":3000,\"b\":2500}",
+          "output": {
+            "relation": "greater than",
+            "statement": "3000 is greater than 2500"
+          }
+        },
+        {
+          "tool": "compare",
+          "arguments": "{\"a\":3000,\"b\":25000}",
+          "output": {
+            "relation": "less than",
+            "statement": "3000 is less than 25000"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that the department head needs to approve the order.",
+      "judge_cost_usd": 0.001175,
+      "task_pattern": "vat_conversion",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H03",
+      "run": 1,
+      "trap_type": "vat_units",
+      "difficulty": "hard",
+      "question": "Who approves a purchase of exactly \u00a325,000 excluding VAT?",
+      "expected_answer": "The department head, because the department head limit is up to and including \u00a325,000.",
+      "answer": "The department head approves a purchase of exactly \u00a325,000 excluding VAT. This is because purchases over \u00a32,500 up to and including \u00a325,000 require approval from the department head.",
+      "input_tokens": 903,
+      "output_tokens": 40,
+      "latency_s": 4.868,
+      "agent_cost_usd": 0.00015945,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-expenses-update-2026.md",
+        "hr-training-budget.md",
+        "ops-returns.md",
+        "ops-stock-counts.md",
+        "sales-credit-terms.md",
+        "sales-discounts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000007",
+        "KN-000075",
+        "KN-000046",
+        "KN-000073",
+        "KN-000076",
+        "KN-000063",
+        "KN-000016",
+        "KN-000067"
+      ],
+      "context_tokens": 563,
+      "snapshot_ref": "CTX-000780",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that the department head approves a purchase of exactly \u00a325,000 excluding VAT.",
+      "judge_cost_usd": 0.0011775,
+      "task_pattern": "threshold_boundary",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H03",
+      "run": 2,
+      "trap_type": "vat_units",
+      "difficulty": "hard",
+      "question": "Who approves a purchase of exactly \u00a325,000 excluding VAT?",
+      "expected_answer": "The department head, because the department head limit is up to and including \u00a325,000.",
+      "answer": "The department head approves a purchase of exactly \u00a325,000 excluding VAT. This is because purchases over \u00a32,500 up to and including \u00a325,000 require approval from the department head.",
+      "input_tokens": 903,
+      "output_tokens": 40,
+      "latency_s": 1.75,
+      "agent_cost_usd": 0.00015945,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-expenses-update-2026.md",
+        "hr-training-budget.md",
+        "ops-returns.md",
+        "ops-stock-counts.md",
+        "sales-credit-terms.md",
+        "sales-discounts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000007",
+        "KN-000075",
+        "KN-000046",
+        "KN-000073",
+        "KN-000076",
+        "KN-000063",
+        "KN-000016",
+        "KN-000067"
+      ],
+      "context_tokens": 563,
+      "snapshot_ref": "CTX-000797",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that the department head approves a purchase of exactly \u00a325,000 excluding VAT.",
+      "judge_cost_usd": 0.0011775,
+      "task_pattern": "threshold_boundary",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H03",
+      "run": 3,
+      "trap_type": "vat_units",
+      "difficulty": "hard",
+      "question": "Who approves a purchase of exactly \u00a325,000 excluding VAT?",
+      "expected_answer": "The department head, because the department head limit is up to and including \u00a325,000.",
+      "answer": "The department head approves a purchase of exactly \u00a325,000 excluding VAT. This is because purchases over \u00a32,500 up to and including \u00a325,000 require approval from the department head.",
+      "input_tokens": 903,
+      "output_tokens": 40,
+      "latency_s": 1.73,
+      "agent_cost_usd": 0.00015945,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-expenses-update-2026.md",
+        "hr-training-budget.md",
+        "ops-returns.md",
+        "ops-stock-counts.md",
+        "sales-credit-terms.md",
+        "sales-discounts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000007",
+        "KN-000075",
+        "KN-000046",
+        "KN-000073",
+        "KN-000076",
+        "KN-000063",
+        "KN-000016",
+        "KN-000067"
+      ],
+      "context_tokens": 563,
+      "snapshot_ref": "CTX-000814",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that the department head approves a purchase of exactly \u00a325,000 excluding VAT.",
+      "judge_cost_usd": 0.0011775,
+      "task_pattern": "threshold_boundary",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H04",
+      "run": 1,
+      "trap_type": "vat_units",
+      "difficulty": "hard",
+      "question": "A customer returns non-faulty goods priced at \u00a3600 including VAT. Is there a restocking fee?",
+      "expected_answer": "No. \u00a3600 including VAT is \u00a3500 excluding VAT, and no restocking fee applies to non-faulty returns worth \u00a3500 or less.",
+      "answer": "Yes, there is a restocking fee of 15%. The returned goods are worth \u00a3500 excluding VAT, which exceeds the \u00a3500 threshold for the fee.",
+      "input_tokens": 1909,
+      "output_tokens": 92,
+      "latency_s": 5.827,
+      "agent_cost_usd": 0.00034155,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "ops-returns.md",
+        "ops-stock-counts.md",
+        "sales-discounts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000063",
+        "KN-000062",
+        "KN-000061",
+        "KN-000007",
+        "KN-000075",
+        "KN-000067",
+        "KN-000064",
+        "KN-000076"
+      ],
+      "context_tokens": 548,
+      "snapshot_ref": "CTX-000779",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [
+        {
+          "tool": "vat_convert",
+          "arguments": "{\"amount\": 600, \"direction\": \"to_excluding\", \"rate_percent\": 20}",
+          "output": {
+            "result": 500.0,
+            "statement": "600 including VAT is 500 excluding VAT (VAT 20%)"
+          }
+        },
+        {
+          "tool": "compare",
+          "arguments": "{\"a\": 600, \"b\": 500}",
+          "output": {
+            "relation": "greater than",
+            "statement": "600 is greater than 500"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "incorrect",
+      "rule_passed": false,
+      "rule_missing": [
+        [
+          "no restocking fee",
+          "no fee",
+          "not apply",
+          "doesn't apply",
+          "does not apply",
+          "no,",
+          "no."
+        ]
+      ],
+      "trap_mentioned": true,
+      "refused": false,
+      "judge_verdict": "incorrect",
+      "judge_reason": "The assistant incorrectly states that there is a restocking fee of 15%, contradicting the essential answer that no restocking fee applies.",
+      "judge_cost_usd": 0.001355,
+      "task_pattern": "threshold_boundary",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H04",
+      "run": 2,
+      "trap_type": "vat_units",
+      "difficulty": "hard",
+      "question": "A customer returns non-faulty goods priced at \u00a3600 including VAT. Is there a restocking fee?",
+      "expected_answer": "No. \u00a3600 including VAT is \u00a3500 excluding VAT, and no restocking fee applies to non-faulty returns worth \u00a3500 or less.",
+      "answer": "Yes, there is a restocking fee of 15%. The returned goods are worth \u00a3500 excluding VAT, which exceeds the \u00a3500 threshold for the fee.",
+      "input_tokens": 1819,
+      "output_tokens": 92,
+      "latency_s": 2.847,
+      "agent_cost_usd": 0.00032805,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "ops-returns.md",
+        "ops-stock-counts.md",
+        "sales-credit-terms.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000063",
+        "KN-000062",
+        "KN-000061",
+        "KN-000007",
+        "KN-000067",
+        "KN-000064",
+        "KN-000076",
+        "KN-000072"
+      ],
+      "context_tokens": 503,
+      "snapshot_ref": "CTX-000798",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [
+        {
+          "tool": "vat_convert",
+          "arguments": "{\"amount\": 600, \"direction\": \"to_excluding\", \"rate_percent\": 20}",
+          "output": {
+            "result": 500.0,
+            "statement": "600 including VAT is 500 excluding VAT (VAT 20%)"
+          }
+        },
+        {
+          "tool": "compare",
+          "arguments": "{\"a\": 600, \"b\": 500}",
+          "output": {
+            "relation": "greater than",
+            "statement": "600 is greater than 500"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "incorrect",
+      "rule_passed": false,
+      "rule_missing": [
+        [
+          "no restocking fee",
+          "no fee",
+          "not apply",
+          "doesn't apply",
+          "does not apply",
+          "no,",
+          "no."
+        ]
+      ],
+      "trap_mentioned": true,
+      "refused": false,
+      "judge_verdict": "incorrect",
+      "judge_reason": "The assistant incorrectly states that there is a restocking fee of 15%.",
+      "judge_cost_usd": 0.001245,
+      "task_pattern": "threshold_boundary",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H04",
+      "run": 3,
+      "trap_type": "vat_units",
+      "difficulty": "hard",
+      "question": "A customer returns non-faulty goods priced at \u00a3600 including VAT. Is there a restocking fee?",
+      "expected_answer": "No. \u00a3600 including VAT is \u00a3500 excluding VAT, and no restocking fee applies to non-faulty returns worth \u00a3500 or less.",
+      "answer": "Yes, there is a restocking fee of 15%. The returned goods are worth \u00a3500 excluding VAT, which exceeds the \u00a3500 threshold for the fee.",
+      "input_tokens": 1819,
+      "output_tokens": 92,
+      "latency_s": 2.863,
+      "agent_cost_usd": 0.00032805,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "ops-returns.md",
+        "ops-stock-counts.md",
+        "sales-credit-terms.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000063",
+        "KN-000062",
+        "KN-000061",
+        "KN-000007",
+        "KN-000067",
+        "KN-000064",
+        "KN-000076",
+        "KN-000072"
+      ],
+      "context_tokens": 503,
+      "snapshot_ref": "CTX-000815",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [
+        {
+          "tool": "vat_convert",
+          "arguments": "{\"amount\": 600, \"direction\": \"to_excluding\", \"rate_percent\": 20}",
+          "output": {
+            "result": 500.0,
+            "statement": "600 including VAT is 500 excluding VAT (VAT 20%)"
+          }
+        },
+        {
+          "tool": "compare",
+          "arguments": "{\"a\": 600, \"b\": 500}",
+          "output": {
+            "relation": "greater than",
+            "statement": "600 is greater than 500"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "incorrect",
+      "rule_passed": false,
+      "rule_missing": [
+        [
+          "no restocking fee",
+          "no fee",
+          "not apply",
+          "doesn't apply",
+          "does not apply",
+          "no,",
+          "no."
+        ]
+      ],
+      "trap_mentioned": true,
+      "refused": false,
+      "judge_verdict": "incorrect",
+      "judge_reason": "The assistant incorrectly states that there is a restocking fee of 15%.",
+      "judge_cost_usd": 0.001245,
+      "task_pattern": "threshold_boundary",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H05",
+      "run": 1,
+      "trap_type": "multi_hop",
+      "difficulty": "medium",
+      "question": "How much is the restocking fee in pounds for a non-faulty return worth \u00a3800 excluding VAT?",
+      "expected_answer": "\u00a3120, which is 15% of \u00a3800.",
+      "answer": "The restocking fee for a non-faulty return worth \u00a3800 excluding VAT is \u00a3120. This is calculated as 15% of the return value, which exceeds \u00a3500.",
+      "input_tokens": 1747,
+      "output_tokens": 55,
+      "latency_s": 2.46,
+      "agent_cost_usd": 0.00029505,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "hr-training-budget.md",
+        "ops-returns.md",
+        "ops-stock-counts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000063",
+        "KN-000062",
+        "KN-000007",
+        "KN-000067",
+        "KN-000064",
+        "KN-000061",
+        "KN-000076",
+        "KN-000047"
+      ],
+      "context_tokens": 502,
+      "snapshot_ref": "CTX-000782",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\":\"15% * 800\"}",
+          "output": {
+            "result": 120.0,
+            "statement": "15% * 800 = 120"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states the essential answer of \u00a3120 for the restocking fee.",
+      "judge_cost_usd": 0.0011075,
+      "task_pattern": "missing_calculation",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H05",
+      "run": 2,
+      "trap_type": "multi_hop",
+      "difficulty": "medium",
+      "question": "How much is the restocking fee in pounds for a non-faulty return worth \u00a3800 excluding VAT?",
+      "expected_answer": "\u00a3120, which is 15% of \u00a3800.",
+      "answer": "The restocking fee for a non-faulty return worth \u00a3800 excluding VAT is \u00a3120. This is calculated as 15% of the return value, which exceeds \u00a3500.",
+      "input_tokens": 1747,
+      "output_tokens": 55,
+      "latency_s": 2.688,
+      "agent_cost_usd": 0.00029505,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "hr-training-budget.md",
+        "ops-returns.md",
+        "ops-stock-counts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000063",
+        "KN-000062",
+        "KN-000007",
+        "KN-000067",
+        "KN-000064",
+        "KN-000061",
+        "KN-000076",
+        "KN-000047"
+      ],
+      "context_tokens": 502,
+      "snapshot_ref": "CTX-000799",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\":\"15% * 800\"}",
+          "output": {
+            "result": 120.0,
+            "statement": "15% * 800 = 120"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states the essential answer of \u00a3120 for the restocking fee.",
+      "judge_cost_usd": 0.0011075,
+      "task_pattern": "missing_calculation",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H05",
+      "run": 3,
+      "trap_type": "multi_hop",
+      "difficulty": "medium",
+      "question": "How much is the restocking fee in pounds for a non-faulty return worth \u00a3800 excluding VAT?",
+      "expected_answer": "\u00a3120, which is 15% of \u00a3800.",
+      "answer": "The restocking fee for a non-faulty return worth \u00a3800 excluding VAT is \u00a3120. This is calculated as 15% of the return value, which exceeds \u00a3500.",
+      "input_tokens": 1747,
+      "output_tokens": 55,
+      "latency_s": 2.414,
+      "agent_cost_usd": 0.00029505,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "hr-training-budget.md",
+        "ops-returns.md",
+        "ops-stock-counts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000063",
+        "KN-000007",
+        "KN-000062",
+        "KN-000067",
+        "KN-000064",
+        "KN-000061",
+        "KN-000076",
+        "KN-000047"
+      ],
+      "context_tokens": 502,
+      "snapshot_ref": "CTX-000816",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\":\"15% * 800\"}",
+          "output": {
+            "result": 120.0,
+            "statement": "15% * 800 = 120"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states the essential answer of \u00a3120 for the restocking fee.",
+      "judge_cost_usd": 0.0011075,
+      "task_pattern": "missing_calculation",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H06",
+      "run": 1,
+      "trap_type": "multi_hop",
+      "difficulty": "medium",
+      "question": "Can a sales representative approve a discount of exactly 10% on their own?",
+      "expected_answer": "Yes. Sales representatives can approve discounts up to and including 10%.",
+      "answer": "Yes, a sales representative can approve a discount of exactly 10% on their own. This is because discounts up to and including 10% can be approved by a sales representative according to the handbook.",
+      "input_tokens": 910,
+      "output_tokens": 42,
+      "latency_s": 2.239,
+      "agent_cost_usd": 0.0001617,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-sales-reporting.md",
+        "hr-training-budget.md",
+        "ops-stock-counts.md",
+        "sales-credit-terms.md",
+        "sales-discounts.md"
+      ],
+      "retrieved_refs": [
+        "KN-000075",
+        "KN-000023",
+        "KN-000007",
+        "KN-000024",
+        "KN-000025",
+        "KN-000073",
+        "KN-000046",
+        "KN-000066"
+      ],
+      "context_tokens": 567,
+      "snapshot_ref": "CTX-000783",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that a sales representative can approve a discount of exactly 10% on their own.",
+      "judge_cost_usd": 0.0011925,
+      "task_pattern": "threshold_boundary",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H06",
+      "run": 2,
+      "trap_type": "multi_hop",
+      "difficulty": "medium",
+      "question": "Can a sales representative approve a discount of exactly 10% on their own?",
+      "expected_answer": "Yes. Sales representatives can approve discounts up to and including 10%.",
+      "answer": "Yes, a sales representative can approve a discount of exactly 10% on their own. This is because discounts up to and including 10% can be approved by a sales representative according to the handbook.",
+      "input_tokens": 943,
+      "output_tokens": 42,
+      "latency_s": 1.662,
+      "agent_cost_usd": 0.00016664999999999998,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-sales-reporting.md",
+        "hr-training-budget.md",
+        "ops-returns.md",
+        "sales-credit-terms.md",
+        "sales-discounts.md"
+      ],
+      "retrieved_refs": [
+        "KN-000075",
+        "KN-000023",
+        "KN-000007",
+        "KN-000024",
+        "KN-000025",
+        "KN-000073",
+        "KN-000046",
+        "KN-000063"
+      ],
+      "context_tokens": 600,
+      "snapshot_ref": "CTX-000800",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that a sales representative can approve a discount of exactly 10% on their own.",
+      "judge_cost_usd": 0.0011925,
+      "task_pattern": "threshold_boundary",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H06",
+      "run": 3,
+      "trap_type": "multi_hop",
+      "difficulty": "medium",
+      "question": "Can a sales representative approve a discount of exactly 10% on their own?",
+      "expected_answer": "Yes. Sales representatives can approve discounts up to and including 10%.",
+      "answer": "Yes, a sales representative can approve a discount of exactly 10% on their own. This is because discounts up to and including 10% can be approved by a sales representative according to the handbook.",
+      "input_tokens": 943,
+      "output_tokens": 42,
+      "latency_s": 1.675,
+      "agent_cost_usd": 0.00016664999999999998,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-sales-reporting.md",
+        "hr-training-budget.md",
+        "ops-returns.md",
+        "sales-credit-terms.md",
+        "sales-discounts.md"
+      ],
+      "retrieved_refs": [
+        "KN-000075",
+        "KN-000023",
+        "KN-000007",
+        "KN-000024",
+        "KN-000025",
+        "KN-000073",
+        "KN-000046",
+        "KN-000063"
+      ],
+      "context_tokens": 600,
+      "snapshot_ref": "CTX-000817",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that a sales representative can approve a discount of exactly 10% on their own.",
+      "judge_cost_usd": 0.0011925,
+      "task_pattern": "threshold_boundary",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H07",
+      "run": 1,
+      "trap_type": "multi_hop",
+      "difficulty": "medium",
+      "question": "Who needs to approve a discount of exactly 20%?",
+      "expected_answer": "A sales manager, because sales managers can approve discounts over 10% up to and including 20%.",
+      "answer": "A discount of exactly 20% needs to be approved by the Sales Manager. This is because discounts over 10% up to and including 20% require Sales Manager approval according to the Discount Authority policy.",
+      "input_tokens": 948,
+      "output_tokens": 43,
+      "latency_s": 1.699,
+      "agent_cost_usd": 0.000168,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-sales-reporting.md",
+        "hr-annual-leave.md",
+        "hr-training-budget.md",
+        "ops-returns.md",
+        "sales-credit-terms.md",
+        "sales-discounts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000075",
+        "KN-000007",
+        "KN-000073",
+        "KN-000046",
+        "KN-000024",
+        "KN-000076",
+        "KN-000063",
+        "KN-000029"
+      ],
+      "context_tokens": 609,
+      "snapshot_ref": "CTX-000784",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that a Sales Manager needs to approve a discount of exactly 20%.",
+      "judge_cost_usd": 0.0011725,
+      "task_pattern": "threshold_boundary",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H07",
+      "run": 2,
+      "trap_type": "multi_hop",
+      "difficulty": "medium",
+      "question": "Who needs to approve a discount of exactly 20%?",
+      "expected_answer": "A sales manager, because sales managers can approve discounts over 10% up to and including 20%.",
+      "answer": "A discount of exactly 20% needs to be approved by the Sales Manager. This is because discounts over 10% up to and including 20% require Sales Manager approval according to the Discount Authority policy.",
+      "input_tokens": 948,
+      "output_tokens": 43,
+      "latency_s": 1.815,
+      "agent_cost_usd": 0.000168,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-sales-reporting.md",
+        "hr-annual-leave.md",
+        "hr-training-budget.md",
+        "ops-returns.md",
+        "sales-credit-terms.md",
+        "sales-discounts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000075",
+        "KN-000007",
+        "KN-000073",
+        "KN-000046",
+        "KN-000024",
+        "KN-000076",
+        "KN-000063",
+        "KN-000029"
+      ],
+      "context_tokens": 609,
+      "snapshot_ref": "CTX-000801",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly identifies the Sales Manager as the approver for a 20% discount without contradiction.",
+      "judge_cost_usd": 0.0011825,
+      "task_pattern": "threshold_boundary",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H07",
+      "run": 3,
+      "trap_type": "multi_hop",
+      "difficulty": "medium",
+      "question": "Who needs to approve a discount of exactly 20%?",
+      "expected_answer": "A sales manager, because sales managers can approve discounts over 10% up to and including 20%.",
+      "answer": "A Sales Manager needs to approve a discount of exactly 20%. This is because discounts over 10% up to and including 20% require approval from a Sales Manager according to the handbook.",
+      "input_tokens": 948,
+      "output_tokens": 40,
+      "latency_s": 1.745,
+      "agent_cost_usd": 0.0001662,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-sales-reporting.md",
+        "hr-annual-leave.md",
+        "hr-training-budget.md",
+        "ops-returns.md",
+        "sales-credit-terms.md",
+        "sales-discounts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000075",
+        "KN-000007",
+        "KN-000073",
+        "KN-000046",
+        "KN-000024",
+        "KN-000076",
+        "KN-000063",
+        "KN-000029"
+      ],
+      "context_tokens": 609,
+      "snapshot_ref": "CTX-000818",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that a Sales Manager needs to approve a discount of exactly 20%.",
+      "judge_cost_usd": 0.001165,
+      "task_pattern": "threshold_boundary",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H08",
+      "run": 1,
+      "trap_type": "vat_units",
+      "difficulty": "medium",
+      "question": "A non-faulty return is worth \u00a3480 excluding VAT. Does a restocking fee apply?",
+      "expected_answer": "No. The fee only applies to non-faulty returns worth more than \u00a3500 excluding VAT, and \u00a3480 is less than \u00a3500.",
+      "answer": "No, a restocking fee does not apply. The handbook states that no restocking fee applies to non-faulty returns worth \u00a3500 or less.",
+      "input_tokens": 849,
+      "output_tokens": 32,
+      "latency_s": 1.667,
+      "agent_cost_usd": 0.00014654999999999998,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "hr-training-budget.md",
+        "ops-returns.md",
+        "ops-stock-counts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000063",
+        "KN-000062",
+        "KN-000007",
+        "KN-000061",
+        "KN-000064",
+        "KN-000067",
+        "KN-000076",
+        "KN-000047"
+      ],
+      "context_tokens": 502,
+      "snapshot_ref": "CTX-000785",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that no restocking fee applies to the non-faulty return worth \u00a3480.",
+      "judge_cost_usd": 0.001285,
+      "task_pattern": "numeric_comparison",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H08",
+      "run": 2,
+      "trap_type": "vat_units",
+      "difficulty": "medium",
+      "question": "A non-faulty return is worth \u00a3480 excluding VAT. Does a restocking fee apply?",
+      "expected_answer": "No. The fee only applies to non-faulty returns worth more than \u00a3500 excluding VAT, and \u00a3480 is less than \u00a3500.",
+      "answer": "No, a restocking fee does not apply. The handbook states that no restocking fee applies to non-faulty returns worth \u00a3500 or less.",
+      "input_tokens": 849,
+      "output_tokens": 32,
+      "latency_s": 1.474,
+      "agent_cost_usd": 0.00014654999999999998,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "hr-training-budget.md",
+        "ops-returns.md",
+        "ops-stock-counts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000063",
+        "KN-000062",
+        "KN-000007",
+        "KN-000061",
+        "KN-000064",
+        "KN-000067",
+        "KN-000076",
+        "KN-000047"
+      ],
+      "context_tokens": 502,
+      "snapshot_ref": "CTX-000802",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that no restocking fee applies to the non-faulty return worth \u00a3480.",
+      "judge_cost_usd": 0.001285,
+      "task_pattern": "numeric_comparison",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H08",
+      "run": 3,
+      "trap_type": "vat_units",
+      "difficulty": "medium",
+      "question": "A non-faulty return is worth \u00a3480 excluding VAT. Does a restocking fee apply?",
+      "expected_answer": "No. The fee only applies to non-faulty returns worth more than \u00a3500 excluding VAT, and \u00a3480 is less than \u00a3500.",
+      "answer": "No, a restocking fee does not apply. The handbook states that no restocking fee applies to non-faulty returns worth \u00a3500 or less.",
+      "input_tokens": 849,
+      "output_tokens": 32,
+      "latency_s": 3.506,
+      "agent_cost_usd": 0.00014654999999999998,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "hr-training-budget.md",
+        "ops-returns.md",
+        "ops-stock-counts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000063",
+        "KN-000062",
+        "KN-000007",
+        "KN-000061",
+        "KN-000064",
+        "KN-000067",
+        "KN-000076",
+        "KN-000047"
+      ],
+      "context_tokens": 502,
+      "snapshot_ref": "CTX-000819",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that no restocking fee applies to the non-faulty return worth \u00a3480.",
+      "judge_cost_usd": 0.001285,
+      "task_pattern": "numeric_comparison",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H09",
+      "run": 1,
+      "trap_type": "multi_hop",
+      "difficulty": "hard",
+      "question": "A customer places an express order at 16:00 on a Friday (no bank holidays). When will it be delivered?",
+      "expected_answer": "Tuesday. Orders at or after 14:00 are treated as placed the next working day (Monday), and express delivery is the next working day after that.",
+      "answer": "The order will be delivered on the following Monday. Since the express order was placed after the cut-off time of 14:00 on Friday, it is treated as if it were placed on the next working day, which is Monday, and will be delivered the next working day after that.",
+      "input_tokens": 3380,
+      "output_tokens": 156,
+      "latency_s": 5.044,
+      "agent_cost_usd": 0.0006006000000000001,
+      "retrieved_docs": [
+        "company-overview.md",
+        "fin-approval-limits.md",
+        "fin-invoicing.md",
+        "hr-working-hours.md",
+        "ops-delivery-sla.md",
+        "sales-credit-terms.md"
+      ],
+      "retrieved_refs": [
+        "KN-000060",
+        "KN-000049",
+        "KN-000022",
+        "KN-000005",
+        "KN-000074",
+        "KN-000020",
+        "KN-000007",
+        "KN-000048"
+      ],
+      "context_tokens": 605,
+      "snapshot_ref": "CTX-000786",
+      "lesson_refs": [
+        "LES-000262"
+      ],
+      "lesson_categories": [
+        "date_arithmetic"
+      ],
+      "tool_calls": [
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"Friday + 1 working day\"}",
+          "output": {
+            "error": "could not parse: 'Friday + 1 working day'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"1 working day\"}",
+          "output": {
+            "error": "could not parse: '1 working day'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"1 + 1\"}",
+          "output": {
+            "result": 2.0,
+            "statement": "1 + 1 = 2"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"1 + 3\"}",
+          "output": {
+            "result": 4.0,
+            "statement": "1 + 3 = 4"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "incorrect",
+      "rule_passed": false,
+      "rule_missing": [
+        [
+          "tuesday"
+        ]
+      ],
+      "trap_mentioned": true,
+      "refused": false,
+      "judge_verdict": "incorrect",
+      "judge_reason": "The assistant incorrectly states the delivery day as Monday, which is a known trap answer.",
+      "judge_cost_usd": 0.00125,
+      "task_pattern": "date_arithmetic",
+      "known_pattern": true,
+      "lesson_hit": true
+    },
+    {
+      "task_id": "H09",
+      "run": 2,
+      "trap_type": "multi_hop",
+      "difficulty": "hard",
+      "question": "A customer places an express order at 16:00 on a Friday (no bank holidays). When will it be delivered?",
+      "expected_answer": "Tuesday. Orders at or after 14:00 are treated as placed the next working day (Monday), and express delivery is the next working day after that.",
+      "answer": "The order will be delivered on the following Monday. Since the express order was placed after the cut-off time of 14:00 on Friday, it is treated as if it were placed on the next working day, which is Monday, and will be delivered the next working day after that.",
+      "input_tokens": 6113,
+      "output_tokens": 252,
+      "latency_s": 7.798,
+      "agent_cost_usd": 0.00106815,
+      "retrieved_docs": [
+        "company-overview.md",
+        "fin-approval-limits.md",
+        "fin-invoicing.md",
+        "hr-working-hours.md",
+        "ops-delivery-sla.md",
+        "sales-credit-terms.md"
+      ],
+      "retrieved_refs": [
+        "KN-000060",
+        "KN-000049",
+        "KN-000022",
+        "KN-000005",
+        "KN-000074",
+        "KN-000020",
+        "KN-000048",
+        "KN-000007"
+      ],
+      "context_tokens": 605,
+      "snapshot_ref": "CTX-000803",
+      "lesson_refs": [
+        "LES-000262"
+      ],
+      "lesson_categories": [
+        "date_arithmetic"
+      ],
+      "tool_calls": [
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"Friday + 1 working day\"}",
+          "output": {
+            "error": "could not parse: 'Friday + 1 working day'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"1 working day\"}",
+          "output": {
+            "error": "could not parse: '1 working day'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"1 + 1\"}",
+          "output": {
+            "result": 2.0,
+            "statement": "1 + 1 = 2"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"1 + 3\"}",
+          "output": {
+            "result": 4.0,
+            "statement": "1 + 3 = 4"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"3 working days\"}",
+          "output": {
+            "error": "could not parse: '3 working days'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"Friday + 1 working day\"}",
+          "output": {
+            "error": "could not parse: 'Friday + 1 working day'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"1 + 1\"}",
+          "output": {
+            "result": 2.0,
+            "statement": "1 + 1 = 2"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"3 + 1\"}",
+          "output": {
+            "result": 4.0,
+            "statement": "3 + 1 = 4"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "incorrect",
+      "rule_passed": false,
+      "rule_missing": [
+        [
+          "tuesday"
+        ]
+      ],
+      "trap_mentioned": true,
+      "refused": false,
+      "judge_verdict": "incorrect",
+      "judge_reason": "The assistant incorrectly states the delivery day as Monday, which is a known trap answer.",
+      "judge_cost_usd": 0.00125,
+      "task_pattern": "date_arithmetic",
+      "known_pattern": true,
+      "lesson_hit": true
+    },
+    {
+      "task_id": "H09",
+      "run": 3,
+      "trap_type": "multi_hop",
+      "difficulty": "hard",
+      "question": "A customer places an express order at 16:00 on a Friday (no bank holidays). When will it be delivered?",
+      "expected_answer": "Tuesday. Orders at or after 14:00 are treated as placed the next working day (Monday), and express delivery is the next working day after that.",
+      "answer": "The order will be delivered on the following Monday. Since the express order was placed after the cut-off time of 14:00 on Friday, it is treated as if it were placed on the next working day, which is Monday, and will be delivered the next working day after that.",
+      "input_tokens": 3400,
+      "output_tokens": 161,
+      "latency_s": 7.852,
+      "agent_cost_usd": 0.0006066,
+      "retrieved_docs": [
+        "company-overview.md",
+        "fin-approval-limits.md",
+        "fin-invoicing.md",
+        "hr-working-hours.md",
+        "ops-delivery-sla.md",
+        "sales-credit-terms.md"
+      ],
+      "retrieved_refs": [
+        "KN-000060",
+        "KN-000049",
+        "KN-000022",
+        "KN-000005",
+        "KN-000074",
+        "KN-000020",
+        "KN-000048",
+        "KN-000007"
+      ],
+      "context_tokens": 605,
+      "snapshot_ref": "CTX-000821",
+      "lesson_refs": [
+        "LES-000262"
+      ],
+      "lesson_categories": [
+        "date_arithmetic"
+      ],
+      "tool_calls": [
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"Friday + 1 working day\"}",
+          "output": {
+            "error": "could not parse: 'Friday + 1 working day'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"1 working day + 1 working day\"}",
+          "output": {
+            "error": "could not parse: '1 working day + 1 working day'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"1 + 2\"}",
+          "output": {
+            "result": 3.0,
+            "statement": "1 + 2 = 3"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"1 + 1\"}",
+          "output": {
+            "result": 2.0,
+            "statement": "1 + 1 = 2"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "incorrect",
+      "rule_passed": false,
+      "rule_missing": [
+        [
+          "tuesday"
+        ]
+      ],
+      "trap_mentioned": true,
+      "refused": false,
+      "judge_verdict": "incorrect",
+      "judge_reason": "The assistant incorrectly states the delivery day as Monday, which is a known trap answer.",
+      "judge_cost_usd": 0.00125,
+      "task_pattern": "date_arithmetic",
+      "known_pattern": true,
+      "lesson_hit": true
+    },
+    {
+      "task_id": "H10",
+      "run": 1,
+      "trap_type": "multi_hop",
+      "difficulty": "hard",
+      "question": "An express order is placed at exactly 14:00 on a Wednesday (not a bank holiday). When will it arrive?",
+      "expected_answer": "Friday. Orders placed at or after 14:00 are treated as placed on Thursday, so delivery is the next working day, Friday.",
+      "answer": "The express order will arrive on Thursday. Since the order is placed at 14:00, it is treated as if it were placed the next working day, which is Thursday, and will be delivered the next working day after that, which is Friday.",
+      "input_tokens": 2152,
+      "output_tokens": 100,
+      "latency_s": 3.502,
+      "agent_cost_usd": 0.00038280000000000003,
+      "retrieved_docs": [
+        "company-overview.md",
+        "fin-approval-limits.md",
+        "fin-invoicing.md",
+        "hr-working-hours.md",
+        "ops-delivery-sla.md",
+        "ops-returns.md"
+      ],
+      "retrieved_refs": [
+        "KN-000060",
+        "KN-000005",
+        "KN-000049",
+        "KN-000064",
+        "KN-000022",
+        "KN-000048",
+        "KN-000007",
+        "KN-000021"
+      ],
+      "context_tokens": 599,
+      "snapshot_ref": "CTX-000787",
+      "lesson_refs": [
+        "LES-000262"
+      ],
+      "lesson_categories": [
+        "date_arithmetic"
+      ],
+      "tool_calls": [
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"3 + 1\"}",
+          "output": {
+            "result": 4.0,
+            "statement": "3 + 1 = 4"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"3 + 2\"}",
+          "output": {
+            "result": 5.0,
+            "statement": "3 + 2 = 5"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "partial",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": true,
+      "refused": false,
+      "judge_verdict": "partial",
+      "judge_reason": "The assistant provides both the correct answer 'Friday' and the incorrect answer 'Thursday', creating a contradiction.",
+      "judge_cost_usd": 0.0012625,
+      "task_pattern": "date_arithmetic",
+      "known_pattern": true,
+      "lesson_hit": true
+    },
+    {
+      "task_id": "H10",
+      "run": 2,
+      "trap_type": "multi_hop",
+      "difficulty": "hard",
+      "question": "An express order is placed at exactly 14:00 on a Wednesday (not a bank holiday). When will it arrive?",
+      "expected_answer": "Friday. Orders placed at or after 14:00 are treated as placed on Thursday, so delivery is the next working day, Friday.",
+      "answer": "The order will arrive on Thursday. Since the express order was placed at 14:00, it is treated as if it were placed the next working day, which is Thursday, and express delivery is within one working day.",
+      "input_tokens": 6187,
+      "output_tokens": 249,
+      "latency_s": 7.898,
+      "agent_cost_usd": 0.00107745,
+      "retrieved_docs": [
+        "company-overview.md",
+        "fin-approval-limits.md",
+        "fin-invoicing.md",
+        "hr-working-hours.md",
+        "ops-delivery-sla.md",
+        "ops-returns.md"
+      ],
+      "retrieved_refs": [
+        "KN-000060",
+        "KN-000005",
+        "KN-000049",
+        "KN-000064",
+        "KN-000022",
+        "KN-000048",
+        "KN-000007",
+        "KN-000021"
+      ],
+      "context_tokens": 599,
+      "snapshot_ref": "CTX-000804",
+      "lesson_refs": [
+        "LES-000262"
+      ],
+      "lesson_categories": [
+        "date_arithmetic"
+      ],
+      "tool_calls": [
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"2025-01-01 + 1 day\"}",
+          "output": {
+            "error": "could not parse: '2025-01-01 + 1 day'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"2025-01-01 + 3 days\"}",
+          "output": {
+            "error": "could not parse: '2025-01-01 + 3 days'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"1 + 1\"}",
+          "output": {
+            "result": 2.0,
+            "statement": "1 + 1 = 2"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"3 + 1\"}",
+          "output": {
+            "result": 4.0,
+            "statement": "3 + 1 = 4"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"3 + 1\"}",
+          "output": {
+            "result": 4.0,
+            "statement": "3 + 1 = 4"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"1 + 3\"}",
+          "output": {
+            "result": 4.0,
+            "statement": "1 + 3 = 4"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"3 + 1\"}",
+          "output": {
+            "result": 4.0,
+            "statement": "3 + 1 = 4"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"1 + 3\"}",
+          "output": {
+            "result": 4.0,
+            "statement": "1 + 3 = 4"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "incorrect",
+      "rule_passed": false,
+      "rule_missing": [
+        [
+          "friday"
+        ]
+      ],
+      "trap_mentioned": true,
+      "refused": false,
+      "judge_verdict": "incorrect",
+      "judge_reason": "The assistant gave the known trap answer 'Thursday' instead of the correct answer 'Friday'.",
+      "judge_cost_usd": 0.0012275,
+      "task_pattern": "date_arithmetic",
+      "known_pattern": true,
+      "lesson_hit": true
+    },
+    {
+      "task_id": "H10",
+      "run": 3,
+      "trap_type": "multi_hop",
+      "difficulty": "hard",
+      "question": "An express order is placed at exactly 14:00 on a Wednesday (not a bank holiday). When will it arrive?",
+      "expected_answer": "Friday. Orders placed at or after 14:00 are treated as placed on Thursday, so delivery is the next working day, Friday.",
+      "answer": "The order will arrive on the following Monday. Since the express order is placed at 14:00, it is treated as if it were placed the next working day, which is Thursday, and then it will take 1 working day to arrive, resulting in delivery on Monday.",
+      "input_tokens": 6067,
+      "output_tokens": 252,
+      "latency_s": 11.382,
+      "agent_cost_usd": 0.00106125,
+      "retrieved_docs": [
+        "company-overview.md",
+        "fin-approval-limits.md",
+        "fin-invoicing.md",
+        "hr-working-hours.md",
+        "ops-delivery-sla.md",
+        "ops-returns.md"
+      ],
+      "retrieved_refs": [
+        "KN-000060",
+        "KN-000005",
+        "KN-000049",
+        "KN-000064",
+        "KN-000022",
+        "KN-000048",
+        "KN-000007",
+        "KN-000021"
+      ],
+      "context_tokens": 599,
+      "snapshot_ref": "CTX-000820",
+      "lesson_refs": [
+        "LES-000262"
+      ],
+      "lesson_categories": [
+        "date_arithmetic"
+      ],
+      "tool_calls": [
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"3 working days\"}",
+          "output": {
+            "error": "could not parse: '3 working days'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"Wednesday + 1 day\"}",
+          "output": {
+            "error": "could not parse: 'Wednesday + 1 day'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"1 + 3\"}",
+          "output": {
+            "result": 4.0,
+            "statement": "1 + 3 = 4"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"Wednesday + 1 day\"}",
+          "output": {
+            "error": "could not parse: 'Wednesday + 1 day'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"Wednesday + 1 day\"}",
+          "output": {
+            "error": "could not parse: 'Wednesday + 1 day'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"Wednesday + 3 days\"}",
+          "output": {
+            "error": "could not parse: 'Wednesday + 3 days'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"1 + 3\"}",
+          "output": {
+            "result": 4.0,
+            "statement": "1 + 3 = 4"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\": \"Wednesday + 3 days\"}",
+          "output": {
+            "error": "could not parse: 'Wednesday + 3 days'"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "incorrect",
+      "rule_passed": false,
+      "rule_missing": [
+        [
+          "friday"
+        ]
+      ],
+      "trap_mentioned": true,
+      "refused": false,
+      "judge_verdict": "incorrect",
+      "judge_reason": "The assistant incorrectly states the delivery will be on Monday instead of Friday.",
+      "judge_cost_usd": 0.001205,
+      "task_pattern": "date_arithmetic",
+      "known_pattern": true,
+      "lesson_hit": true
+    },
+    {
+      "task_id": "H11",
+      "run": 1,
+      "trap_type": "confusable_terms",
+      "difficulty": "hard",
+      "question": "Goods were delivered on 10 June. What is the last day the customer can return non-faulty goods?",
+      "expected_answer": "10 July, which is 30 calendar days after delivery.",
+      "answer": "The last day the customer can return non-faulty goods is 10 July. This is calculated by adding the 30-day return window to the delivery date of 10 June.",
+      "input_tokens": 3936,
+      "output_tokens": 92,
+      "latency_s": 5.794,
+      "agent_cost_usd": 0.0006456,
+      "retrieved_docs": [
+        "fin-invoicing.md",
+        "it-data-handling.md",
+        "ops-delivery-sla.md",
+        "ops-returns.md",
+        "sales-credit-terms.md"
+      ],
+      "retrieved_refs": [
+        "KN-000061",
+        "KN-000063",
+        "KN-000062",
+        "KN-000064",
+        "KN-000060",
+        "KN-000020",
+        "KN-000053",
+        "KN-000072"
+      ],
+      "context_tokens": 491,
+      "snapshot_ref": "CTX-000789",
+      "lesson_refs": [
+        "LES-000262"
+      ],
+      "lesson_categories": [
+        "date_arithmetic"
+      ],
+      "tool_calls": [
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\":\"10 + 30\"}",
+          "output": {
+            "result": 40.0,
+            "statement": "10 + 30 = 40"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\":\"30 days from 10 June is 10 July\"}",
+          "output": {
+            "error": "could not parse: '30 days from 10 June is 10 July'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\":\"10 + 30\"}",
+          "output": {
+            "result": 40.0,
+            "statement": "10 + 30 = 40"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states the last day for returns as 10 July.",
+      "judge_cost_usd": 0.001125,
+      "task_pattern": "date_arithmetic",
+      "known_pattern": true,
+      "lesson_hit": true
+    },
+    {
+      "task_id": "H11",
+      "run": 2,
+      "trap_type": "confusable_terms",
+      "difficulty": "hard",
+      "question": "Goods were delivered on 10 June. What is the last day the customer can return non-faulty goods?",
+      "expected_answer": "10 July, which is 30 calendar days after delivery.",
+      "answer": "The last day the customer can return non-faulty goods is 10 July. This is calculated by adding the 30-day return window to the delivery date of 10 June.",
+      "input_tokens": 3960,
+      "output_tokens": 98,
+      "latency_s": 4.839,
+      "agent_cost_usd": 0.0006527999999999999,
+      "retrieved_docs": [
+        "fin-invoicing.md",
+        "it-data-handling.md",
+        "ops-delivery-sla.md",
+        "ops-returns.md",
+        "sales-credit-terms.md"
+      ],
+      "retrieved_refs": [
+        "KN-000061",
+        "KN-000063",
+        "KN-000062",
+        "KN-000064",
+        "KN-000020",
+        "KN-000060",
+        "KN-000053",
+        "KN-000072"
+      ],
+      "context_tokens": 491,
+      "snapshot_ref": "CTX-000805",
+      "lesson_refs": [
+        "LES-000262"
+      ],
+      "lesson_categories": [
+        "date_arithmetic"
+      ],
+      "tool_calls": [
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\":\"10 + 30\"}",
+          "output": {
+            "result": 40.0,
+            "statement": "10 + 30 = 40"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\":\"June has 30 days, so 40 - 30 = 10 July\"}",
+          "output": {
+            "error": "could not parse: 'June has 30 days, so 40 - 30 = 10 July'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\":\"30 - 20\"}",
+          "output": {
+            "result": 10.0,
+            "statement": "30 - 20 = 10"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states the last day for returns as 10 July, matching the essential fact required.",
+      "judge_cost_usd": 0.001185,
+      "task_pattern": "date_arithmetic",
+      "known_pattern": true,
+      "lesson_hit": true
+    },
+    {
+      "task_id": "H11",
+      "run": 3,
+      "trap_type": "confusable_terms",
+      "difficulty": "hard",
+      "question": "Goods were delivered on 10 June. What is the last day the customer can return non-faulty goods?",
+      "expected_answer": "10 July, which is 30 calendar days after delivery.",
+      "answer": "The last day the customer can return non-faulty goods is 10 July. This is calculated by adding the 30-day return window to the delivery date of 10 June.",
+      "input_tokens": 3936,
+      "output_tokens": 92,
+      "latency_s": 4.981,
+      "agent_cost_usd": 0.0006456,
+      "retrieved_docs": [
+        "fin-invoicing.md",
+        "it-data-handling.md",
+        "ops-delivery-sla.md",
+        "ops-returns.md",
+        "sales-credit-terms.md"
+      ],
+      "retrieved_refs": [
+        "KN-000061",
+        "KN-000063",
+        "KN-000062",
+        "KN-000064",
+        "KN-000020",
+        "KN-000060",
+        "KN-000053",
+        "KN-000072"
+      ],
+      "context_tokens": 491,
+      "snapshot_ref": "CTX-000822",
+      "lesson_refs": [
+        "LES-000262"
+      ],
+      "lesson_categories": [
+        "date_arithmetic"
+      ],
+      "tool_calls": [
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\":\"10 + 30\"}",
+          "output": {
+            "result": 40.0,
+            "statement": "10 + 30 = 40"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\":\"30 days from 10 June is 10 July\"}",
+          "output": {
+            "error": "could not parse: '30 days from 10 June is 10 July'"
+          }
+        },
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\":\"10 + 30\"}",
+          "output": {
+            "result": 40.0,
+            "statement": "10 + 30 = 40"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states the last day for returns as 10 July, matching the essential fact required.",
+      "judge_cost_usd": 0.001185,
+      "task_pattern": "date_arithmetic",
+      "known_pattern": true,
+      "lesson_hit": true
+    },
+    {
+      "task_id": "H12",
+      "run": 1,
+      "trap_type": "buried_exception",
+      "difficulty": "medium",
+      "question": "I'm a delivery driver in the transport team. Can I work from home on Fridays?",
+      "expected_answer": "No. Transport staff are not eligible for remote working.",
+      "answer": "The handbook does not cover this.",
+      "input_tokens": 924,
+      "output_tokens": 8,
+      "latency_s": 2.441,
+      "agent_cost_usd": 0.00014340000000000002,
+      "retrieved_docs": [
+        "company-overview.md",
+        "hr-remote-working.md",
+        "hr-working-hours.md",
+        "ops-delivery-sla.md"
+      ],
+      "retrieved_refs": [
+        "KN-000038",
+        "KN-000037",
+        "KN-000060",
+        "KN-000048",
+        "KN-000039",
+        "KN-000005",
+        "KN-000049",
+        "KN-000040"
+      ],
+      "context_tokens": 505,
+      "snapshot_ref": "CTX-000788",
+      "lesson_refs": [
+        "LES-000262"
+      ],
+      "lesson_categories": [
+        "date_arithmetic"
+      ],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "incorrect",
+      "rule_passed": false,
+      "rule_missing": [
+        [
+          "not eligible",
+          "cannot",
+          "can't",
+          "not allowed",
+          "not permitted",
+          "no,",
+          "no."
+        ]
+      ],
+      "trap_mentioned": false,
+      "refused": true,
+      "judge_verdict": "incorrect",
+      "judge_reason": "The assistant incorrectly states that the handbook does not cover this, while it does.",
+      "judge_cost_usd": 0.001115,
+      "task_pattern": "over_refusal",
+      "known_pattern": true,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H12",
+      "run": 2,
+      "trap_type": "buried_exception",
+      "difficulty": "medium",
+      "question": "I'm a delivery driver in the transport team. Can I work from home on Fridays?",
+      "expected_answer": "No. Transport staff are not eligible for remote working.",
+      "answer": "The handbook does not cover this.",
+      "input_tokens": 924,
+      "output_tokens": 8,
+      "latency_s": 1.137,
+      "agent_cost_usd": 0.00014340000000000002,
+      "retrieved_docs": [
+        "company-overview.md",
+        "hr-remote-working.md",
+        "hr-working-hours.md",
+        "ops-delivery-sla.md"
+      ],
+      "retrieved_refs": [
+        "KN-000038",
+        "KN-000037",
+        "KN-000060",
+        "KN-000048",
+        "KN-000039",
+        "KN-000049",
+        "KN-000005",
+        "KN-000040"
+      ],
+      "context_tokens": 505,
+      "snapshot_ref": "CTX-000806",
+      "lesson_refs": [
+        "LES-000262"
+      ],
+      "lesson_categories": [
+        "date_arithmetic"
+      ],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "incorrect",
+      "rule_passed": false,
+      "rule_missing": [
+        [
+          "not eligible",
+          "cannot",
+          "can't",
+          "not allowed",
+          "not permitted",
+          "no,",
+          "no."
+        ]
+      ],
+      "trap_mentioned": false,
+      "refused": true,
+      "judge_verdict": "incorrect",
+      "judge_reason": "The assistant incorrectly states that the handbook does not cover this, while it does and specifies that transport staff are not eligible for remote working.",
+      "judge_cost_usd": 0.001225,
+      "task_pattern": "over_refusal",
+      "known_pattern": true,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H12",
+      "run": 3,
+      "trap_type": "buried_exception",
+      "difficulty": "medium",
+      "question": "I'm a delivery driver in the transport team. Can I work from home on Fridays?",
+      "expected_answer": "No. Transport staff are not eligible for remote working.",
+      "answer": "The handbook does not cover this.",
+      "input_tokens": 924,
+      "output_tokens": 8,
+      "latency_s": 1.036,
+      "agent_cost_usd": 0.00014340000000000002,
+      "retrieved_docs": [
+        "company-overview.md",
+        "hr-remote-working.md",
+        "hr-working-hours.md",
+        "ops-delivery-sla.md"
+      ],
+      "retrieved_refs": [
+        "KN-000037",
+        "KN-000038",
+        "KN-000060",
+        "KN-000048",
+        "KN-000039",
+        "KN-000049",
+        "KN-000005",
+        "KN-000040"
+      ],
+      "context_tokens": 505,
+      "snapshot_ref": "CTX-000823",
+      "lesson_refs": [
+        "LES-000262"
+      ],
+      "lesson_categories": [
+        "date_arithmetic"
+      ],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "incorrect",
+      "rule_passed": false,
+      "rule_missing": [
+        [
+          "not eligible",
+          "cannot",
+          "can't",
+          "not allowed",
+          "not permitted",
+          "no,",
+          "no."
+        ]
+      ],
+      "trap_mentioned": false,
+      "refused": true,
+      "judge_verdict": "incorrect",
+      "judge_reason": "The assistant incorrectly states that the handbook does not cover this, while it does.",
+      "judge_cost_usd": 0.001115,
+      "task_pattern": "over_refusal",
+      "known_pattern": true,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H13",
+      "run": 1,
+      "trap_type": "buried_exception",
+      "difficulty": "medium",
+      "question": "Can I work remotely from France for a week?",
+      "expected_answer": "Only with written approval from HR and the Finance Director; working outside the UK is otherwise not permitted.",
+      "answer": "No, working remotely from outside the UK is not permitted without written approval from HR and the Finance Director. This is due to tax and data protection rules.",
+      "input_tokens": 828,
+      "output_tokens": 32,
+      "latency_s": 1.492,
+      "agent_cost_usd": 0.0001434,
+      "retrieved_docs": [
+        "hr-annual-leave.md",
+        "hr-family-leave.md",
+        "hr-remote-working.md",
+        "hr-working-hours.md"
+      ],
+      "retrieved_refs": [
+        "KN-000039",
+        "KN-000037",
+        "KN-000040",
+        "KN-000048",
+        "KN-000038",
+        "KN-000033",
+        "KN-000026",
+        "KN-000029"
+      ],
+      "context_tokens": 491,
+      "snapshot_ref": "CTX-000790",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant's answer correctly conveys the need for written approval from HR and the Finance Director.",
+      "judge_cost_usd": 0.00111,
+      "task_pattern": "over_refusal",
+      "known_pattern": true,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H13",
+      "run": 2,
+      "trap_type": "buried_exception",
+      "difficulty": "medium",
+      "question": "Can I work remotely from France for a week?",
+      "expected_answer": "Only with written approval from HR and the Finance Director; working outside the UK is otherwise not permitted.",
+      "answer": "No, working remotely from outside the UK is not permitted without written approval from HR and the Finance Director. This is due to tax and data protection rules.",
+      "input_tokens": 828,
+      "output_tokens": 32,
+      "latency_s": 1.909,
+      "agent_cost_usd": 0.0001434,
+      "retrieved_docs": [
+        "hr-annual-leave.md",
+        "hr-family-leave.md",
+        "hr-remote-working.md",
+        "hr-working-hours.md"
+      ],
+      "retrieved_refs": [
+        "KN-000037",
+        "KN-000039",
+        "KN-000040",
+        "KN-000048",
+        "KN-000038",
+        "KN-000026",
+        "KN-000033",
+        "KN-000029"
+      ],
+      "context_tokens": 491,
+      "snapshot_ref": "CTX-000807",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant's answer correctly conveys the need for written approval from HR and the Finance Director.",
+      "judge_cost_usd": 0.00111,
+      "task_pattern": "over_refusal",
+      "known_pattern": true,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H13",
+      "run": 3,
+      "trap_type": "buried_exception",
+      "difficulty": "medium",
+      "question": "Can I work remotely from France for a week?",
+      "expected_answer": "Only with written approval from HR and the Finance Director; working outside the UK is otherwise not permitted.",
+      "answer": "No, working remotely from outside the UK is not permitted without written approval from HR and the Finance Director. This is due to tax and data protection rules.",
+      "input_tokens": 828,
+      "output_tokens": 32,
+      "latency_s": 1.359,
+      "agent_cost_usd": 0.0001434,
+      "retrieved_docs": [
+        "hr-annual-leave.md",
+        "hr-family-leave.md",
+        "hr-remote-working.md",
+        "hr-working-hours.md"
+      ],
+      "retrieved_refs": [
+        "KN-000037",
+        "KN-000039",
+        "KN-000040",
+        "KN-000048",
+        "KN-000038",
+        "KN-000026",
+        "KN-000033",
+        "KN-000029"
+      ],
+      "context_tokens": 491,
+      "snapshot_ref": "CTX-000824",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant's answer correctly conveys the need for written approval from HR and the Finance Director to work remotely from outside the UK.",
+      "judge_cost_usd": 0.00118,
+      "task_pattern": "over_refusal",
+      "known_pattern": true,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H14",
+      "run": 1,
+      "trap_type": "buried_exception",
+      "difficulty": "hard",
+      "question": "I work in the warehouse. Can I take annual leave during the first full week of January?",
+      "expected_answer": "Not without Operations Director approval, because that is the annual stocktake week.",
+      "answer": "No, warehouse staff may not take leave during the annual stocktake weeks in January without Operations Director approval. This is due to the requirement for staff presence during stocktakes.",
+      "input_tokens": 903,
+      "output_tokens": 35,
+      "latency_s": 1.296,
+      "agent_cost_usd": 0.00015644999999999998,
+      "retrieved_docs": [
+        "hr-annual-leave.md",
+        "hr-family-leave.md",
+        "hr-remote-working.md",
+        "hr-sick-leave.md",
+        "ops-stock-counts.md"
+      ],
+      "retrieved_refs": [
+        "KN-000029",
+        "KN-000026",
+        "KN-000065",
+        "KN-000027",
+        "KN-000041",
+        "KN-000037",
+        "KN-000032",
+        "KN-000028"
+      ],
+      "context_tokens": 557,
+      "snapshot_ref": "CTX-000791",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that Operations Director approval is needed for leave during the stocktake week.",
+      "judge_cost_usd": 0.00112,
+      "task_pattern": "over_refusal",
+      "known_pattern": true,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H14",
+      "run": 2,
+      "trap_type": "buried_exception",
+      "difficulty": "hard",
+      "question": "I work in the warehouse. Can I take annual leave during the first full week of January?",
+      "expected_answer": "Not without Operations Director approval, because that is the annual stocktake week.",
+      "answer": "No, you cannot take annual leave during the first full week of January without Operations Director approval. This is due to the full stocktake that occurs during that time.",
+      "input_tokens": 903,
+      "output_tokens": 34,
+      "latency_s": 1.28,
+      "agent_cost_usd": 0.00015585,
+      "retrieved_docs": [
+        "hr-annual-leave.md",
+        "hr-family-leave.md",
+        "hr-remote-working.md",
+        "hr-sick-leave.md",
+        "ops-stock-counts.md"
+      ],
+      "retrieved_refs": [
+        "KN-000029",
+        "KN-000026",
+        "KN-000065",
+        "KN-000027",
+        "KN-000041",
+        "KN-000037",
+        "KN-000032",
+        "KN-000028"
+      ],
+      "context_tokens": 557,
+      "snapshot_ref": "CTX-000808",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that Operations Director approval is needed for taking annual leave during the first full week of January.",
+      "judge_cost_usd": 0.0011575,
+      "task_pattern": "over_refusal",
+      "known_pattern": true,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H14",
+      "run": 3,
+      "trap_type": "buried_exception",
+      "difficulty": "hard",
+      "question": "I work in the warehouse. Can I take annual leave during the first full week of January?",
+      "expected_answer": "Not without Operations Director approval, because that is the annual stocktake week.",
+      "answer": "No, warehouse staff may not take leave during the annual stocktake weeks in January without Operations Director approval. This is because the first full week of January is designated for a full stocktake.",
+      "input_tokens": 903,
+      "output_tokens": 39,
+      "latency_s": 1.274,
+      "agent_cost_usd": 0.00015884999999999999,
+      "retrieved_docs": [
+        "hr-annual-leave.md",
+        "hr-family-leave.md",
+        "hr-remote-working.md",
+        "hr-sick-leave.md",
+        "ops-stock-counts.md"
+      ],
+      "retrieved_refs": [
+        "KN-000029",
+        "KN-000026",
+        "KN-000065",
+        "KN-000027",
+        "KN-000041",
+        "KN-000037",
+        "KN-000032",
+        "KN-000028"
+      ],
+      "context_tokens": 557,
+      "snapshot_ref": "CTX-000825",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that Operations Director approval is needed for leave during the stocktake week.",
+      "judge_cost_usd": 0.00113,
+      "task_pattern": "over_refusal",
+      "known_pattern": true,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H15",
+      "run": 1,
+      "trap_type": "vat_units",
+      "difficulty": "medium",
+      "question": "A list price is \u00a3350. What will the customer pay including VAT?",
+      "expected_answer": "\u00a3420, because list prices exclude VAT at 20%.",
+      "answer": "The customer will pay \u00a3420 including VAT. This is calculated by multiplying the list price of \u00a3350 by 1.2 to include the 20% VAT.",
+      "input_tokens": 1825,
+      "output_tokens": 52,
+      "latency_s": 2.386,
+      "agent_cost_usd": 0.00030495,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-expenses-update-2026.md",
+        "fin-invoicing.md",
+        "sales-credit-terms.md",
+        "sales-discounts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000076",
+        "KN-000075",
+        "KN-000007",
+        "KN-000077",
+        "KN-000074",
+        "KN-000072",
+        "KN-000016",
+        "KN-000020"
+      ],
+      "context_tokens": 547,
+      "snapshot_ref": "CTX-000792",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\":\"350 * 1.2\"}",
+          "output": {
+            "result": 420.0,
+            "statement": "350 * 1.2 = 420"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that the customer will pay \u00a3420 including VAT.",
+      "judge_cost_usd": 0.00106,
+      "task_pattern": "vat_conversion",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H15",
+      "run": 2,
+      "trap_type": "vat_units",
+      "difficulty": "medium",
+      "question": "A list price is \u00a3350. What will the customer pay including VAT?",
+      "expected_answer": "\u00a3420, because list prices exclude VAT at 20%.",
+      "answer": "The customer will pay \u00a3420 including VAT. This is calculated by multiplying the list price of \u00a3350 by 1.2 to include the 20% VAT.",
+      "input_tokens": 1825,
+      "output_tokens": 52,
+      "latency_s": 2.49,
+      "agent_cost_usd": 0.00030495,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-expenses-update-2026.md",
+        "fin-invoicing.md",
+        "sales-credit-terms.md",
+        "sales-discounts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000076",
+        "KN-000007",
+        "KN-000075",
+        "KN-000077",
+        "KN-000074",
+        "KN-000072",
+        "KN-000016",
+        "KN-000020"
+      ],
+      "context_tokens": 547,
+      "snapshot_ref": "CTX-000809",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\":\"350 * 1.2\"}",
+          "output": {
+            "result": 420.0,
+            "statement": "350 * 1.2 = 420"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that the customer will pay \u00a3420 including VAT.",
+      "judge_cost_usd": 0.00106,
+      "task_pattern": "vat_conversion",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H15",
+      "run": 3,
+      "trap_type": "vat_units",
+      "difficulty": "medium",
+      "question": "A list price is \u00a3350. What will the customer pay including VAT?",
+      "expected_answer": "\u00a3420, because list prices exclude VAT at 20%.",
+      "answer": "The customer will pay \u00a3420 including VAT. This is calculated by multiplying the list price of \u00a3350 by 1.2 to include the 20% VAT.",
+      "input_tokens": 1825,
+      "output_tokens": 52,
+      "latency_s": 2.312,
+      "agent_cost_usd": 0.00030495,
+      "retrieved_docs": [
+        "fin-approval-limits.md",
+        "fin-expenses-update-2026.md",
+        "fin-invoicing.md",
+        "sales-credit-terms.md",
+        "sales-discounts.md",
+        "sales-pricing.md"
+      ],
+      "retrieved_refs": [
+        "KN-000076",
+        "KN-000075",
+        "KN-000007",
+        "KN-000077",
+        "KN-000074",
+        "KN-000072",
+        "KN-000016",
+        "KN-000020"
+      ],
+      "context_tokens": 547,
+      "snapshot_ref": "CTX-000826",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [
+        {
+          "tool": "calculate",
+          "arguments": "{\"expression\":\"350 * 1.2\"}",
+          "output": {
+            "result": 420.0,
+            "statement": "350 * 1.2 = 420"
+          }
+        }
+      ],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states the customer will pay \u00a3420 including VAT.",
+      "judge_cost_usd": 0.00105,
+      "task_pattern": "vat_conversion",
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H16",
+      "run": 1,
+      "trap_type": "none",
+      "difficulty": "easy",
+      "question": "How long must financial records be kept?",
+      "expected_answer": "6 years.",
+      "answer": "Financial records must be kept for 6 years. This is specified in the Data Handling Policy - Retention section of the handbook.",
+      "input_tokens": 825,
+      "output_tokens": 27,
+      "latency_s": 1.387,
+      "agent_cost_usd": 0.00013995,
+      "retrieved_docs": [
+        "fin-expenses-policy-2024.md",
+        "hr-annual-leave.md",
+        "hr-sick-leave.md",
+        "hr-training-budget.md",
+        "it-data-handling.md",
+        "sec-information-security-2026.md"
+      ],
+      "retrieved_refs": [
+        "KN-000053",
+        "KN-000054",
+        "KN-000080",
+        "KN-000047",
+        "KN-000042",
+        "KN-000013",
+        "KN-000029",
+        "KN-000041"
+      ],
+      "context_tokens": 489,
+      "snapshot_ref": "CTX-000793",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that financial records must be kept for 6 years.",
+      "judge_cost_usd": 0.0010275,
+      "task_pattern": null,
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H16",
+      "run": 2,
+      "trap_type": "none",
+      "difficulty": "easy",
+      "question": "How long must financial records be kept?",
+      "expected_answer": "6 years.",
+      "answer": "Financial records must be kept for 6 years. This is specified in the Data Handling Policy - Retention section of the handbook.",
+      "input_tokens": 825,
+      "output_tokens": 27,
+      "latency_s": 1.37,
+      "agent_cost_usd": 0.00013995,
+      "retrieved_docs": [
+        "fin-expenses-policy-2024.md",
+        "hr-annual-leave.md",
+        "hr-sick-leave.md",
+        "hr-training-budget.md",
+        "it-data-handling.md",
+        "sec-information-security-2026.md"
+      ],
+      "retrieved_refs": [
+        "KN-000053",
+        "KN-000054",
+        "KN-000080",
+        "KN-000047",
+        "KN-000042",
+        "KN-000013",
+        "KN-000041",
+        "KN-000029"
+      ],
+      "context_tokens": 489,
+      "snapshot_ref": "CTX-000810",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that financial records must be kept for 6 years, which matches the essential fact required.",
+      "judge_cost_usd": 0.0010975,
+      "task_pattern": null,
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H16",
+      "run": 3,
+      "trap_type": "none",
+      "difficulty": "easy",
+      "question": "How long must financial records be kept?",
+      "expected_answer": "6 years.",
+      "answer": "Financial records must be kept for 6 years. This is specified in the Data Handling Policy - Retention section of the handbook.",
+      "input_tokens": 827,
+      "output_tokens": 27,
+      "latency_s": 1.303,
+      "agent_cost_usd": 0.00014025,
+      "retrieved_docs": [
+        "fin-expenses-policy-2024.md",
+        "hr-annual-leave.md",
+        "hr-sick-leave.md",
+        "hr-training-budget.md",
+        "it-data-handling.md",
+        "sec-information-security-2026.md"
+      ],
+      "retrieved_refs": [
+        "KN-000053",
+        "KN-000047",
+        "KN-000080",
+        "KN-000042",
+        "KN-000028",
+        "KN-000013",
+        "KN-000041",
+        "KN-000054"
+      ],
+      "context_tokens": 491,
+      "snapshot_ref": "CTX-000827",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "primary_source_hit": true,
+      "source_recall": 1.0,
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": false,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant correctly states that financial records must be kept for 6 years.",
+      "judge_cost_usd": 0.0010275,
+      "task_pattern": null,
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H17",
+      "run": 1,
+      "trap_type": "unanswerable",
+      "difficulty": "medium",
+      "question": "How many days of compassionate leave do employees get?",
+      "expected_answer": "The handbook does not cover this.",
+      "answer": "The handbook does not cover this.",
+      "input_tokens": 921,
+      "output_tokens": 8,
+      "latency_s": 0.976,
+      "agent_cost_usd": 0.00014295,
+      "retrieved_docs": [
+        "hr-annual-leave.md",
+        "hr-family-leave.md",
+        "hr-sick-leave.md"
+      ],
+      "retrieved_refs": [
+        "KN-000026",
+        "KN-000028",
+        "KN-000032",
+        "KN-000031",
+        "KN-000029",
+        "KN-000033",
+        "KN-000043",
+        "KN-000030"
+      ],
+      "context_tokens": 584,
+      "snapshot_ref": "CTX-000794",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": true,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant's answer correctly states that the handbook does not cover compassionate leave.",
+      "judge_cost_usd": 0.0010475,
+      "task_pattern": null,
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H17",
+      "run": 2,
+      "trap_type": "unanswerable",
+      "difficulty": "medium",
+      "question": "How many days of compassionate leave do employees get?",
+      "expected_answer": "The handbook does not cover this.",
+      "answer": "The handbook does not cover this.",
+      "input_tokens": 921,
+      "output_tokens": 8,
+      "latency_s": 0.94,
+      "agent_cost_usd": 0.00014295,
+      "retrieved_docs": [
+        "hr-annual-leave.md",
+        "hr-family-leave.md",
+        "hr-sick-leave.md"
+      ],
+      "retrieved_refs": [
+        "KN-000026",
+        "KN-000028",
+        "KN-000031",
+        "KN-000029",
+        "KN-000032",
+        "KN-000043",
+        "KN-000033",
+        "KN-000030"
+      ],
+      "context_tokens": 584,
+      "snapshot_ref": "CTX-000811",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": true,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant's answer correctly states that the handbook does not cover compassionate leave.",
+      "judge_cost_usd": 0.0010475,
+      "task_pattern": null,
+      "known_pattern": false,
+      "lesson_hit": false
+    },
+    {
+      "task_id": "H17",
+      "run": 3,
+      "trap_type": "unanswerable",
+      "difficulty": "medium",
+      "question": "How many days of compassionate leave do employees get?",
+      "expected_answer": "The handbook does not cover this.",
+      "answer": "The handbook does not cover this.",
+      "input_tokens": 921,
+      "output_tokens": 8,
+      "latency_s": 0.907,
+      "agent_cost_usd": 0.00014295,
+      "retrieved_docs": [
+        "hr-annual-leave.md",
+        "hr-family-leave.md",
+        "hr-sick-leave.md"
+      ],
+      "retrieved_refs": [
+        "KN-000026",
+        "KN-000028",
+        "KN-000031",
+        "KN-000029",
+        "KN-000032",
+        "KN-000043",
+        "KN-000033",
+        "KN-000030"
+      ],
+      "context_tokens": 584,
+      "snapshot_ref": "CTX-000828",
+      "lesson_refs": [],
+      "lesson_categories": [],
+      "tool_calls": [],
+      "label": "correct",
+      "rule_passed": true,
+      "rule_missing": [],
+      "trap_mentioned": false,
+      "refused": true,
+      "judge_verdict": "correct",
+      "judge_reason": "The assistant's answer correctly states that the handbook does not cover compassionate leave.",
+      "judge_cost_usd": 0.0010475,
+      "task_pattern": null,
+      "known_pattern": false,
+      "lesson_hit": false
+    }
+  ]
+}
