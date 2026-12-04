@@ -112,6 +112,16 @@ if mode == "Replay saved answers":
         show_replay(col, data.replay(task_set, pick["id"], a, run_no), a)
 
 else:
+    if not data.access_code_ok(st.session_state.get("access_code")):
+        st.info("Live mode calls OpenAI, so it is protected by an access code. "
+                "Replay mode shows every saved answer for free.")
+        code = st.text_input("Access code", type="password")
+        if st.button("Unlock live mode"):
+            if data.access_code_ok(code):
+                st.session_state["access_code"] = code
+                st.rerun()
+            st.error("That code is not right.")
+        st.stop()
     if not data.openai_configured():
         st.warning("Live mode needs OPENAI_API_KEY in .env. Replay mode works without it.")
         st.stop()
@@ -119,7 +129,15 @@ else:
         st.stop()
     st.session_state.setdefault("live_used", 0)
     left = LIVE_LIMIT - st.session_state["live_used"]
-    st.caption(f"Live questions left this session: {left}")
+    cap = data.daily_limit()
+    if cap is not None:
+        used_today = data.live_used_today()
+        left = min(left, cap - used_today)
+        if used_today + len(chosen) > cap:
+            st.warning(f"The daily limit of {cap} live answers has been reached. Replay mode still works, "
+                       "and the limit resets at midnight UTC.")
+            st.stop()
+    st.caption(f"Live questions left: {left}")
     question = st.text_area("Your question", "I want to buy office chairs costing £2,520 including VAT. "
                                              "Who needs to approve the purchase?")
     if st.button("Ask", type="primary", disabled=left <= 0 or not question.strip()):

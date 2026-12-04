@@ -15,3 +15,7 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Streamlit secrets and database dumps
+.streamlit/secrets.toml
+*.dump

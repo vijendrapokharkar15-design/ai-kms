@@ -40,7 +40,7 @@ class RagAgent:
                  temperature: float = 0.0, budget: int = DEFAULT_BUDGET, top_k: int = 8,
                  project_id: str = "quillmere", save_snapshots: bool = True, use_lessons: bool = False,
                  lesson_threshold: float | None = None, max_lessons: int | None = None,
-                 use_tools: bool = False):
+                 use_tools: bool = False, actor: str | None = None):
         self.client = client
         self.embedder = embedder
         self.session_factory = session_factory
@@ -54,6 +54,7 @@ class RagAgent:
         self.lesson_threshold = lesson_threshold
         self.max_lessons = max_lessons
         self.use_tools = use_tools
+        self.actor = actor
 
     def answer(self, question: str) -> AgentAnswer:
         start = time.perf_counter()
@@ -68,7 +69,7 @@ class RagAgent:
                     max_lessons=self.max_lessons or preflight.DEFAULT_MAX_LESSONS)
             pkg = build_context(session, question, self.embedder, budget=self.budget, top_k=self.top_k,
                                 project_id=self.project_id, save_snapshot=self.save_snapshots,
-                                actor="learning-agent" if self.use_lessons else "rag-agent",
+                                actor=self.actor or ("learning-agent" if self.use_lessons else "rag-agent"),
                                 query_vec=query_vec, lesson_refs=[h.ref for h in lessons])
         lesson_block = ""
         if lessons:

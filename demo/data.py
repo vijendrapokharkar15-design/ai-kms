@@ -147,6 +147,9 @@ def replay(task_set: str, task_id: str, agent: str, run_no: int = 1) -> dict | N
 
 # ---------- live answers ----------
 
+LIVE_ACTOR = "demo-live"  # every live demo answer is saved under this actor, which the daily cap counts
+
+
 def build_agent(agent: str, client=None, embedder=None, save_snapshots: bool = True):
     from app.config import get_settings
     from app.db import SessionLocal
@@ -165,7 +168,7 @@ def build_agent(agent: str, client=None, embedder=None, save_snapshots: bool = T
         embedder = OpenAIEmbedder(client)
     return RagAgent(client, embedder, SessionLocal, model=settings.openai_chat_model,
                     use_lessons=agent in ("learning", "tools"), use_tools=agent == "tools",
-                    save_snapshots=save_snapshots)
+                    save_snapshots=save_snapshots, actor=LIVE_ACTOR)
 
 
 def live_answer(question: str, agent: str, client=None, embedder=None, save_snapshots: bool = True) -> dict:
@@ -173,10 +176,55 @@ def live_answer(question: str, agent: str, client=None, embedder=None, save_snap
 
     a = build_agent(agent, client, embedder, save_snapshots)
     got = a.answer(question)
+    if agent == "naive" and save_snapshots:
+        got.snapshot_ref = _naive_snapshot(question, got.input_tokens)
     return {"answer": got.answer, "input_tokens": got.input_tokens, "output_tokens": got.output_tokens,
             "latency_s": got.latency_s, "cost_usd": cost_usd(a.model, got.input_tokens, got.output_tokens),
             "retrieved": got.retrieved or [], "lessons": got.lessons or [], "tool_calls": got.tool_calls or [],
             "snapshot_ref": got.snapshot_ref, "retrieved_refs": got.retrieved_refs}
+
+
+def _naive_snapshot(question: str, tokens: int) -> str:
+    """The naive agent has no context builder; record its live use so it is traceable and counted."""
+    from app.governance import service
+    from app.governance.enums import EpistemicStatus, RecordType
+    from app.governance.schemas import RecordCreate
+    with _session() as session:
+        rec = service.create_record(session, RecordCreate(
+            record_type=RecordType.CONTEXT_SNAPSHOT, title=f"Context for: {question[:120]}",
+            summary=f"Naive agent: whole handbook, {tokens} prompt tokens", source="demo",
+            epistemic_status=EpistemicStatus.TEMPORARY_CONTEXT, confidence_score=1.0,
+            content={"task": question, "record_ids_used": [], "token_count": tokens},
+            project_id="quillmere", actor=LIVE_ACTOR))
+        return rec.ref
+
+
+def live_used_today() -> int:
+    """Live answers given by the demo since midnight UTC (all visitors together)."""
+    from datetime import datetime, timezone
+
+    from sqlalchemy import func
+
+    from app.governance.models import Record
+    midnight = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    with _session() as session:
+        return session.execute(select(func.count()).select_from(Record).where(
+            Record.record_type == "context_snapshot", Record.created_by == LIVE_ACTOR,
+            Record.created_at >= midnight)).scalar_one()
+
+
+def access_code_ok(entered: str | None) -> bool:
+    """True when no DEMO_ACCESS_CODE is configured (local use) or the entered code matches."""
+    import hmac
+    expected = os.environ.get("DEMO_ACCESS_CODE", "")
+    if not expected:
+        return True
+    return bool(entered) and hmac.compare_digest(entered.strip(), expected)
+
+
+def daily_limit() -> int | None:
+    value = os.environ.get("DEMO_DAILY_LIMIT", "").strip()
+    return int(value) if value.isdigit() else None
 
 
 def openai_configured() -> bool:

@@ -139,6 +139,9 @@ streamlit run demo/Home.py       # run from the project folder; opens http://loc
 The demo never approves, rejects or edits knowledge. Live answers append context snapshots, like the agents do.
 `DEMO_LIVE_LIMIT` (default 20) caps live questions per session.
 
+**Public deployment:** see [DEPLOY.md](DEPLOY.md) (Neon Postgres + Streamlit Community Cloud).
+Replay mode is free for everyone; live mode needs `DEMO_ACCESS_CODE` and stops at `DEMO_DAILY_LIMIT` per day.
+
 ## Roadmap
 - [x] Step A: environment setup
 - [x] Stage 1: control records and governance write path

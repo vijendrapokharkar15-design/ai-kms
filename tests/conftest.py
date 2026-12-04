@@ -7,6 +7,7 @@ import os
 
 TEST_DB = "kms_test"
 os.environ["POSTGRES_DB"] = TEST_DB  # must be set before the app is imported
+os.environ["DATABASE_URL"] = ""      # never run tests against a hosted database
 
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402

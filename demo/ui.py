@@ -7,7 +7,26 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:  # `streamlit run demo/Home.py` only puts demo/ on the path
     sys.path.insert(0, str(ROOT))
 
+import os  # noqa: E402
+
 import streamlit as st  # noqa: E402
+
+
+def load_secrets_into_env(secrets) -> list[str]:
+    """Streamlit Cloud keeps secrets in st.secrets; the app reads settings from environment variables.
+    Copies top-level string secrets into os.environ without overriding anything already set."""
+    copied = []
+    for key, value in dict(secrets).items():
+        if isinstance(value, (str, int, float)) and key not in os.environ:
+            os.environ[key] = str(value)
+            copied.append(key)
+    return copied
+
+
+try:  # no secrets file locally is normal
+    load_secrets_into_env(st.secrets)
+except Exception:
+    pass
 
 LABEL_ICON = {"c": "✅", "p": "🟡", "i": "❌"}
 
